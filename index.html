@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Registro de teste de geradores</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Geradores"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1d2bd8"><meta name="robots" content="noindex">
+<script src="app.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#f1f1f6);--mut:light-dark(#5b5b66,#a9a9ba);--line:light-dark(#cfcfd8,#3a3c52);--soft:light-dark(#f1f1f5,#1a1c2b);--blue:#1d2bd8;--link:light-dark(#1d2bd8,#a3abff);--ok:light-dark(#0b6b3a,#6fdca0);--bad:light-dark(#b3170f,#ff9d94);--badbg:light-dark(#fdeceb,#3a1614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--blue);color:#fff;padding-top:calc(22px + env(safe-area-inset-top,0px))}
+h1{font-size:32px;line-height:1.05;margin:0 0 16px;font-weight:700;letter-spacing:-.02em}
+nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;padding:11px 14px;font-weight:600;border-radius:8px 8px 0 0}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+h2{font-size:22px;line-height:1.2;margin:36px 0 12px}
+h3{font-size:16px;margin:0}
+p{margin:0 0 12px}.mut{color:var(--mut);font-size:14px}
+label,.lb{display:block;font-weight:500;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;min-height:46px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:88px;resize:vertical}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.g{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.g .f{grid-column:1/-1}
+.g3{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:46px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff}
+button.d{color:var(--bad)}button:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:8px 4px;font-size:15px;line-height:1.2}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg button.x[aria-pressed=true]{background:#b3170f}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.it{grid-template-columns:minmax(0,1fr);gap:6px}}
+.lei{background:var(--soft);padding:14px;border-radius:10px;margin-bottom:12px;display:grid;gap:12px}
+.lei .hd,.tst .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lei .hd button{min-height:44px;font-size:14px;padding:6px 10px}
+#pan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+#pan b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.av{background:var(--badbg);color:var(--bad);border-radius:10px;padding:12px 14px 12px 32px;margin:0 0 14px;font-weight:500}
+.msg{padding:12px 14px;border-radius:10px;background:var(--soft);margin:16px 0}
+.msg.e{background:var(--badbg);color:var(--bad)}
+#bar{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom,0px));z-index:5}
+#bar .w{display:flex;gap:10px;align-items:center}#bar .p{margin-left:auto;flex:none}
+.tst{border-bottom:1px solid var(--line)}
+.tst>button{width:100%;text-align:left;border:0;padding:14px 0;font-weight:400;display:grid;gap:2px;border-radius:0}
+.res{font-weight:600}.res.a{color:var(--ok)}.res.r{color:var(--bad)}
+.sit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:14px;min-width:100%}th,td{padding:7px 10px 7px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+dl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:5px 12px;margin:0 0 14px}dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+details{margin-top:28px}summary{font-weight:600;padding:12px 0;cursor:pointer}
+</style></head><body>
+<header><div class="w"><h1>Registro de teste de geradores</h1>
+<nav><a href="#novo">Teste</a><a href="#historico">Histórico</a><a href="#geradores">Geradores</a></nav></div></header>
+<main class="w">
+<div id="inst" class="msg" hidden><p id="inst-t"></p><button class="p" id="inst-b">Instalar app</button></div>
+<div id="est" class="msg" role="status">Carregando os registros…</div>
+<section id="v-novo"></section><section id="v-historico" hidden></section><section id="v-geradores" hidden></section>
+<section id="v-backup" hidden><h2>Cópia de segurança</h2><p class="mut">Os registros ficam só neste aparelho. Se o app for apagado ou o celular trocado, eles se perdem sem a cópia. Abrir a cópia de outro celular junta os testes dos dois.</p><div class="row"><button id="bk-s">Salvar cópia</button><button type="button" onclick="document.getElementById('bk-f').click()">Abrir cópia</button><input type="file" id="bk-f" accept=".json,application/json" hidden></div><p id="bk-m" role="status" style="margin-top:12px"></p></section>
+</main>
+<div id="bar"><div class="w"><span id="bm" class="mut" role="status"></span><button class="p" id="salvar">Salvar teste</button></div></div>
+<script>{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{v=String(v??'').trim().replace(/\s/g,'');if(!v)return null;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return isFinite(n)?n:null};
+const fmt=(n,d=1)=>n==null?'–':n.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const p2=n=>String(n).padStart(2,'0'),hoje=(d=new Date)=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),agora=(d=new Date)=>p2(d.getHours())+':'+p2(d.getMinutes());
+const dbr=s=>s?s.split('-').reverse().join('/'):'–',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const TIPOS=['Sem carga','Com carga','Falta de energia'],RES=['Aprovado','Com ressalvas','Reprovado'];
+// c: só vale quando há carga
+const CK=[['Antes da partida',[['oleo','Nível de óleo do motor'],['arref','Nível do líquido de arrefecimento'],['comb','Nível de combustível e válvula aberta'],['vaz','Sem vazamento de óleo, água ou diesel'],['bat','Bateria, bornes e carregador'],['cor','Correias e mangueiras'],['ar','Admissão de ar e escapamento desobstruídos'],['pre','Pré-aquecimento do motor'],['pain','Painel sem alarmes e em automático'],['sala','Sala limpa, ventilada e com extintor']]],
+['Durante o funcionamento',[['part','Partiu na primeira tentativa'],['rui','Sem ruído ou vibração anormal'],['fum','Fumaça normal no escapamento'],['vaz2','Sem vazamento com o motor ligado'],['trf','Quadro transferiu a carga para o gerador',1],['sinc','Sincronizou e dividiu a carga com os outros geradores',1],['ess','Cargas essenciais alimentadas',1]]],
+['Depois do teste',[['ret','Carga voltou para a concessionária',1],['resf','Resfriamento sem carga antes de parar',1],['auto','Chave deixada em automático'],['disj','Disjuntor na posição normal de espera'],['alm','Painel sem alarmes após a parada'],['aba','Combustível suficiente ou reabastecimento pedido']]]];
+const LE=[['Tensão entre fases (V)',[['vrs','R-S'],['vst','S-T'],['vtr','T-R']]],['Corrente (A)',[['ir','R'],['is','S'],['it','T']],1],['Gerador',[['hz','Frequência (Hz)'],['kw','Potência (kW)'],['rpm','Rotação (rpm)']]],['Motor',[['po','Óleo (bar)'],['ta','Água (°C)'],['vb','Bateria (V)']]]];
+const DEF={min:'30',semc:'5',carga:'20',transf:'15',dv:'5',dhz:'2',dias:'7'};
+const CR=[['min','Duração mínima com carga (min)'],['semc','Duração máxima sem carga (min)'],['carga','Carga mínima (% da potência nominal)'],['transf','Tempo máximo até assumir a carga (s)'],['dv','Variação aceita da tensão (± %)'],['dhz','Variação aceita da frequência (± %)'],['dias','Intervalo entre testes (dias)']];
+const GF=[['nome','Identificação','f'],['local','Local ou área atendida','f'],['usina','Usina ou conjunto em paralelo','f'],['kva','Potência nominal (kVA)','n'],['fp','Fator de potência','n'],['v','Tensão entre fases (V)','n'],['hz','Frequência (Hz)','n'],['poMin','Pressão mínima do óleo (bar)','n'],['taMax','Temperatura máxima da água (°C)','n'],['modelo','Modelo'],['serie','Número de série'],['motor','Motor'],['alt','Alternador'],['tanque','Tanque de combustível (L)','n'],['regv','Registro Volvo Penta'],['inicio','Início de operação'],['painel','Controlador e disjuntor','f'],['obs','Observações','f']];
+let db=null,dl=null,ger=[],tst=[],crit={...DEF},F,ed=null,ab=null,fg='',fr='',pronto=false,salvando=false;
+const ls={g(k){try{return localStorage.getItem(k)}catch{return null}},s(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const novo=()=>({nid:uid(),gid:'',tipo:'',data:'',ini:'',fim:'',resp:ls.g('resp')||'',ck:{},no:{},L:[{}]});
+const semC=f=>f.tipo==='Sem carga';
+const itens=f=>CK.flatMap(([,l])=>l).filter(i=>!(i[2]&&semC(f)));
+const TD='todos',med=f=>f.gid!==TD,cob=(t,id)=>t.gid===id||t.gid===TD&&(t.gs||[]).some(g=>g.id===id),mk=t=>Object.keys(t.ck).length;
+const nomin=f=>f.gid===TD?{nome:'Todos os geradores'}:ger.find(g=>g.id===f.gid)||f.g||{};
+const dur=f=>{if(!f.ini||!f.fim)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3,5);return(m(f.fim)-m(f.ini)+1440)%1440};
+function pot(l,g){const k=num(l.kw);if(k!=null)return{k,est:false};const V=[l.vrs,l.vst,l.vtr].map(num).filter(x=>x!=null),I=[l.ir,l.is,l.it].map(num).filter(x=>x!=null),fp=num(g.fp);if(!V.length||I.length<3||!fp)return null;const m=a=>a.reduce((x,y)=>x+y,0)/a.length;return{k:Math.sqrt(3)*m(V)*m(I)*fp/1000,est:true}}
+function carga(f){const g=nomin(f),n=num(g.kva)*num(g.fp),P=f.L.map(l=>pot(l,g)).filter(Boolean);if(!P.length)return null;const mn=P.reduce((a,b)=>b.k<a.k?b:a);return{...mn,pc:n?mn.k/n*100:null}}
+function avisos(f){if(!med(f))f={...f,L:[],transf:'',h0:'',h1:''};const a=[],g=nomin(f),c=k=>num(crit[k]),d=dur(f),q=carga(f),cc=f.tipo&&!semC(f);
+ if(f.tipo==='Com carga'&&d!=null&&d<c('min'))a.push(`Durou ${d} min, abaixo dos ${fmt(c('min'))} min previstos.`);
+ if(semC(f)&&d!=null&&d>c('semc'))a.push(`Durou ${d} min sem carga, acima dos ${fmt(c('semc'))} min recomendados.`);
+ if(cc&&q?.pc!=null&&q.pc<c('carga'))a.push(`Carga de ${fmt(q.pc)}% da nominal, abaixo de ${fmt(c('carga'))}%.`);
+ const t=num(f.transf);if(cc&&t!=null&&t>c('transf'))a.push(`Levou ${fmt(t)} s para assumir a carga, acima de ${fmt(c('transf'))} s.`);
+ const h0=num(f.h0),h1=num(f.h1);if(h0!=null&&h1!=null&&h1<h0)a.push('Horímetro final menor que o inicial.');
+ f.L.forEach((l,i)=>{const n='Leitura '+(i+1)+': ',fora=(x,nm,pc)=>x!=null&&nm&&pc!=null&&Math.abs(x-nm)>nm*pc/100+1e-9;
+  if(['vrs','vst','vtr'].some(k=>fora(num(l[k]),num(g.v),c('dv'))))a.push(n+`tensão fora de ${fmt(num(g.v))} V ± ${fmt(c('dv'))}%.`);
+  if(fora(num(l.hz),num(g.hz),c('dhz')))a.push(n+`frequência fora de ${fmt(num(g.hz))} Hz ± ${fmt(c('dhz'))}%.`);
+  if(num(l.po)!=null&&num(g.poMin)!=null&&num(l.po)<num(g.poMin))a.push(n+`pressão do óleo abaixo de ${fmt(num(g.poMin))} bar.`);
+  if(num(l.ta)!=null&&num(g.taMax)!=null&&num(l.ta)>num(g.taMax))a.push(n+`água acima de ${fmt(num(g.taMax))} °C.`)});
+ for(const i of itens(f))if(f.ck[i[0]]==='Problema')a.push(`${i[1]}: problema${f.no[i[0]]?' ('+f.no[i[0]]+')':''}.`);
+ return a}
+// ---- formulário
+const inp=(k,l,o={})=>`<div class="${o.c||''}"><label for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${o.t||'text'}" ${o.t?'':o.txt?'':'inputmode="decimal"'} autocomplete="off" value="${E(F[k])}"></div>`;
+const area=(k,l)=>`<div class="f"><label for="f-${k}">${l}</label><textarea id="f-${k}" data-k="${k}">${E(F[k])}</textarea></div>`;
+const seg=(k,ops,v,at,bad)=>`<div class="seg" role="group" aria-label="${E(k)}">${ops.map(o=>`<button type="button" ${at}="${E(o)}" class="${o===bad?'x':''}" aria-pressed="${v===o}">${o}</button>`).join('')}</div>`;
+const optG=()=>`<option value="">Escolha o gerador</option>${ger.length>1?`<option value="${TD}" ${F.gid===TD?'selected':''}>Todos os geradores</option>`:''}`+ger.map(g=>`<option value="${E(g.id)}" ${g.id===F.gid?'selected':''}>${E(g.nome)}</option>`).join('')+(F.gid&&F.gid!==TD&&!ger.some(g=>g.id===F.gid)?`<option value="${E(F.gid)}" selected>${E(F.gnome||'Gerador removido')}</option>`:'');
+function lei(l,i){return`<div class="lei" data-l="${i}"><div class="hd"><h3>Leitura ${i+1}</h3>${F.L.length>1?`<button type="button" class="d" data-rm="${i}">Remover</button>`:''}</div>
+<div><label for="l${i}-h">Hora</label><input id="l${i}-h" type="time" data-x="h" value="${E(l.h)}"></div>
+${LE.filter(b=>!(b[2]&&semC(F))).map(([t,c])=>`<div><div class="lb">${t}</div><div class="g3">${c.map(([k,n])=>`<div><label for="l${i}-${k}" class="mut">${n}</label><input id="l${i}-${k}" data-x="${k}" inputmode="decimal" autocomplete="off" value="${E(l[k])}"></div>`).join('')}</div></div>`).join('')}</div>`}
+let abt=false,rec=null;
+function rForm(){const c=!semC(F),m=med(F);
+$('v-novo').innerHTML=`${F.id?`<div class="msg">Você está editando um teste já salvo. <button type="button" id="cancel">Cancelar edição</button></div>`:''}
+<div id="semg" class="msg" hidden>Nenhum gerador cadastrado. <a href="#geradores" style="color:var(--link)">Cadastre o primeiro</a> para registrar um teste.</div>
+<div class="g" style="margin-top:20px"><div class="f"><label for="f-gid">Gerador</label><select id="f-gid" data-k="gid">${optG()}</select></div>
+<div class="f"><div class="lb">Tipo de teste</div>${seg('Tipo de teste',TIPOS,F.tipo,'data-tipo')}</div>
+${inp('resp','Quem fez o teste',{c:'f',txt:1})}
+${inp('data','Data (vazia: hoje)',{t:'date',c:'f'})}
+${inp('ini','Partida',{t:'time'})}${inp('fim','Parada',{t:'time'})}
+<button type="button" data-ag="ini">Partiu agora</button><button type="button" data-ag="fim">Parou agora</button>
+<div class="f"><div class="lb">Resultado</div>${seg('Resultado',RES,F.res,'data-res','Reprovado')}</div>${area('obs','Observações')}</div><div id="avs" style="margin-top:14px"></div>
+<details id="det" ${abt?'open':''}><summary>Medições e checklist (opcional)</summary>
+${m?`<div id="pan"></div><div class="g">${inp('h0','Horímetro inicial (h)')}${inp('h1','Horímetro final (h)')}
+${inp('c0','Combustível antes (%)')}${inp('c1','Combustível depois (%)')}
+${inp('vb0','Bateria antes da partida (V)',{c:c?'':'f'})}${c?inp('transf','Tempo até assumir a carga (s)'):''}</div>`:'<p class="mut">Horímetro, combustível e leituras são de cada gerador. Para anotá-los, escolha um gerador só.</p>'}
+${CK.map(([t,l],i)=>`<h2>${t}</h2>${l.filter(x=>!(x[2]&&!c)).map(([k,n])=>`<div class="it" data-i="${k}"><span>${n}</span>${seg(n,['OK','Problema','N/A'],F.ck[k],'data-ck','Problema')}<input class="f" style="grid-column:1/-1" id="n-${k}" data-no="${k}" placeholder="O que foi encontrado?" aria-label="Problema em: ${n}" value="${E(F.no[k])}" ${F.ck[k]==='Problema'?'':'hidden'}></div>`).join('')}${i===1&&m?`<h2>Leituras</h2><p class="mut">Anote com o gerador estabilizado. Sem o valor em kW, a carga é estimada por tensão, corrente e fator de potência.</p><div id="leis">${F.L.map(lei).join('')}</div><button type="button" id="mais">Adicionar leitura</button>`:''}`).join('')}
+<div class="g" style="margin-top:18px">${area('acao','Ação corretiva, responsável e prazo')}</div></details>
+${F.id?'':'<p style="margin-top:18px"><button type="button" class="d" id="limpar">Limpar formulário</button></p>'}`;calc()}
+function calc(){const d=dur(F),q=carga(F),h0=num(F.h0),h1=num(F.h1),a=avisos(F);
+if(med(F))$('pan').innerHTML=[[d==null?'–':d+' min','Duração'],[q?(q.pc!=null?fmt(q.pc)+'%':fmt(q.k)+' kW'):'–',q?.est?'Menor carga (estimada)':'Menor carga'],[h0!=null&&h1!=null?fmt(h1-h0,2)+' h':'–','Horímetro']].map(([b,s])=>`<div><b>${b}</b><span class="mut">${s}</span></div>`).join('');
+$('avs').innerHTML=a.length?`<ul class="av">${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:'';
+$('semg').hidden=!(pronto&&!ger.length);
+if(!salvando)$('bm').textContent=mk(F)?`${itens(F).filter(i=>F.ck[i[0]]).length} de ${itens(F).length} itens marcados`:''}
+const guarda=()=>{if(!F.id)ls.s('rasc',JSON.stringify(F))};
+const muda=()=>{guarda();calc()};
+const press=(b,v)=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b&&v)};
+$('v-novo').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k){F[d.k]=t.value;if(d.k==='gid'){F.gnome=nomin(F).nome;guarda();rForm();$('f-gid').focus();return}if(d.k==='resp'&&!F.id)ls.s('resp',t.value)}else if(d.x)F.L[t.closest('.lei').dataset.l][d.x]=t.value;else if(d.no)F.no[d.no]=t.value;else return;muda()});
+$('v-novo').addEventListener('toggle',e=>{if(e.target.id==='det')abt=e.target.open},true);
+$('v-novo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.tipo){F.tipo=d.tipo;guarda();rForm();$('v-novo').querySelector(`[data-tipo="${d.tipo}"]`).focus()}
+ else if(d.ck){const k=b.closest('.it').dataset.i,on=F.ck[k]!==d.ck;if(on)F.ck[k]=d.ck;else delete F.ck[k];press(b,on);$('n-'+k).hidden=F.ck[k]!=='Problema';muda()}
+ else if(d.res){F.res=F.res===d.res?'':d.res;press(b,!!F.res);muda()}
+ else if(d.ag){F[d.ag]=agora();$('f-'+d.ag).value=F[d.ag];if(d.ag==='ini'){F.data=hoje();$('f-data').value=F.data}muda()}
+ else if(b.id==='mais'){F.L.push({h:agora()});$('leis').innerHTML=F.L.map(lei).join('');$('l'+(F.L.length-1)+'-vrs').focus();muda()}
+ else if(d.rm){dois(b,'Remover mesmo?',()=>{F.L.splice(d.rm,1);$('leis').innerHTML=F.L.map(lei).join('');muda()})}
+ else if(b.id==='limpar')dois(b,'Apagar o que foi preenchido?',()=>{F=novo();guarda();rForm();scrollTo(0,0)});
+ else if(b.id==='cancel'){F=rasc();rForm();location.hash='historico'}});
+function dois(b,t,fn){if(b.dataset.c){fn();return}const o=b.textContent;b.dataset.c=1;b.textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent=o}},4000)}
+function rasc(){try{const r=JSON.parse(ls.g('rasc'));if(r&&r.nid&&Array.isArray(r.L)&&r.ck&&r.no)return r}catch{}return novo()}
+const erro=e=>({quota_exceeded:'O espaço de registros está cheio.',invalid_argument:'Sua conta não tem permissão para gravar nesta página.'}[e?.code]||'Não foi possível gravar agora. Tente de novo.');
+async function grava(path,dados){if(!db)throw{};return db.doc(path).set(JSON.parse(JSON.stringify(dados)))}
+$('salvar').onclick=async()=>{if(salvando)return;
+ const falta=[['gid','o gerador'],['tipo','o tipo de teste'],['resp','quem fez o teste'],['res','o resultado']].filter(([k])=>!String(F[k]||'').trim());
+ if(falta.length){$('bm').textContent='Falta informar '+falta.map(x=>x[1]).join(', ')+'.';const k=falta[0][0],el=$('f-'+k)||$('v-novo').querySelector(k==='tipo'?'[data-tipo]':'[data-res]');el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}
+ if(!db){$('bm').textContent='Sem acesso aos registros. O preenchimento ficou guardado neste aparelho.';return}
+ salvando=true;$('salvar').disabled=true;$('bm').textContent='Salvando…';const lento=setTimeout(()=>$('bm').textContent='Ainda sem confirmação. Não feche a página.',12000);
+ const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=id&&r.gs||ger.map(g=>({id:g.id,nome:g.nome}));r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;r.avisos=avisos(r);r[id?'editado':'salvo']=new Date().toISOString();
+ for(const i of CK.flatMap(x=>x[1]))if(i[2]&&semC(F)){delete r.ck[i[0]];delete r.no[i[0]]}
+ let ok=false;try{await grava('testes/'+(id||r.nid),r);ok=true}catch(e){$('bm').textContent=erro(e)}
+ clearTimeout(lento);salvando=false;$('salvar').disabled=false;
+ if(ok&&F===alvo){abt=false;if(id)F=rasc();else{F=novo();guarda()}rForm();ab=rec=id||r.nid;fg=fr='';location.hash='historico';rHist()}};
+function aviso(t,e){const m=$('est');m.className='msg'+(e?' e':'');m.textContent=t;m.hidden=!t;if(t&&!e)setTimeout(()=>{if(m.textContent===t)m.hidden=true},5000)}
+// ---- histórico
+const cls=r=>r==='Aprovado'?'a':r==='Reprovado'?'r':'';
+const dias=s=>{const[a,b,c]=s.split('-').map(Number),n=new Date;return Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(a,b-1,c))/864e5)};
+const filtr=()=>tst.filter(t=>(!fg||cob(t,fg))&&(!fr||t.res===fr));
+function linhas(t){const q=carga(t),d=dur(t);return[['Gerador',t.gnome],['Geradores',t.gs?.map(g=>g.nome).join(', ')],['Tipo',t.tipo],['Data',dbr(t.data)],['Partida e parada',t.ini||t.fim?(t.ini||'–')+' às '+(t.fim||'–')+(d!=null?` (${d} min)`:''):'não informado'],['Responsável',t.resp],['Horímetro',(t.h0||t.h1)&&(t.h0||'–')+' a '+(t.h1||'–')+' h'],['Combustível',(t.c0||t.c1)&&(t.c0||'–')+'% a '+(t.c1||'–')+'%'],['Bateria antes',t.vb0&&t.vb0+' V'],['Até assumir a carga',t.transf&&!semC(t)&&t.transf+' s'],['Menor carga',q&&fmt(q.k)+' kW'+(q.pc!=null?` (${fmt(q.pc)}% da nominal)`:'')+(q.est?', estimada':'')],['Itens OK',mk(t)&&itens(t).filter(i=>t.ck[i[0]]==='OK').length+' de '+itens(t).length],['Não se aplica',itens(t).filter(i=>t.ck[i[0]]==='N/A').map(i=>i[1]).join('; ')],['Observações',t.obs],['Ação corretiva',t.acao]].filter(x=>x[1])}
+const LC=LE.flatMap(([t,c])=>c.map(([k,n])=>[k,t.startsWith('Tens')?'V '+n:t.startsWith('Corr')?'A '+n:n]));
+const LT=t=>t.L.filter(l=>Object.values(l).some(Boolean));
+function det(t){const L=LT(t);return`<div style="padding-bottom:16px"><dl>${linhas(t).map(([a,b])=>`<dt>${a}</dt><dd>${E(b)}</dd>`).join('')}</dl>${t.avisos?.length?`<ul class="av">${t.avisos.map(a=>`<li>${E(a)}</li>`).join('')}</ul>`:''}${L.length?`<div class="scroll" tabindex="0"><table><tr><th>Hora</th>${LC.map(c=>`<th>${c[1]}</th>`).join('')}</tr>${L.map(l=>`<tr><td>${E(l.h||'–')}</td>${LC.map(c=>`<td>${E(l[c[0]]||'–')}</td>`).join('')}</tr>`).join('')}</table></div>`:''}<div class="row" style="margin-top:14px"><button class="p" data-pdf="${E(t.id)}" ${dl?'':'hidden'}>Gerar relatório em PDF</button><button data-cp="${E(t.id)}">Copiar texto</button><button data-ed="${E(t.id)}">Editar</button><button class="d" data-del="${E(t.id)}">Excluir</button></div></div>`}
+function rHist(){const f=filtr(),op=(v,l,s)=>`<option value="${E(v)}" ${v===s?'selected':''}>${E(l)}</option>`;
+$('v-historico').innerHTML=`${rec&&tst.some(t=>t.id===rec)?`<div class="msg" role="status"><p><strong>Teste salvo.</strong></p><button class="p" data-pdf="${E(rec)}" ${dl?'':'hidden'}>Gerar relatório em PDF</button></div>`:''}${ger.length?`<h2>Último teste</h2>${ger.map(g=>{const u=tst.find(t=>cob(t,g.id)),n=u&&dias(u.data),lim=num(crit.dias);return`<div class="sit"><span>${E(g.nome)}</span><span class="res ${!u||n>lim?'r':'a'}">${u?(n<=0?'hoje':n===1?'há 1 dia':`há ${n} dias`):'sem registro'}</span></div>`}).join('')}`:''}
+<h2>Testes registrados</h2>${tst.length?`<div class="g"><div><label for="fg">Gerador</label><select id="fg">${op('','Todos',fg)}${ger.map(g=>op(g.id,g.nome,fg)).join('')}</select></div><div><label for="fr">Resultado</label><select id="fr">${op('','Todos',fr)}${RES.map(r=>op(r,r,fr)).join('')}</select></div></div>
+<div class="row" style="margin:14px 0"><button id="pdfs" ${dl&&f.length?'':'hidden'}>PDF desta lista</button><button id="csv" ${dl?'':'hidden'}>Baixar CSV</button><span class="mut" style="align-self:center">${f.length} ${f.length===1?'teste':'testes'}</span></div>`:''}
+${f.length?f.map(t=>`<div class="tst"><button data-ab="${E(t.id)}" aria-expanded="${ab===t.id}"><span class="hd"><strong>${E(t.gnome)}</strong><span class="res ${cls(t.res)}">${E(t.res||'Sem resultado')}</span></span><span class="mut">${dbr(t.data)}${t.ini?' às '+E(t.ini):''}, ${E(t.tipo).toLowerCase()}, ${E(t.resp)}</span></button>${ab===t.id?det(t):''}</div>`).join(''):`<p class="mut" style="margin-top:14px">${tst.length?'Nenhum teste com esses filtros.':pronto?'Nenhum teste salvo ainda. O primeiro aparece aqui assim que você salvar.':'Carregando…'}</p>`}`}
+function texto(t){const L=LT(t);return['REGISTRO DE TESTE DE GERADOR',...linhas(t).map(([a,b])=>a+': '+b),...L.map((l,i)=>`Leitura ${i+1}${l.h?' ('+l.h+')':''}: `+LC.filter(c=>l[c[0]]).map(c=>c[1]+' '+l[c[0]]).join(', ')),...(t.avisos?.length?['Avisos:',...t.avisos.map(a=>'- '+a)]:[]),'Resultado: '+(t.res||'não informado')].join('\n')}
+function csv(l){const I=CK.flatMap(x=>x[1]),q=s=>{s=String(s??'');if(/^[=+\-@\t\r]/.test(s)&&num(s)==null)s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},H=['Gerador','Tipo','Data','Partida','Parada','Duração (min)','Responsável','Horímetro inicial','Horímetro final','Combustível antes (%)','Combustível depois (%)','Bateria antes (V)','Tempo até assumir a carga (s)','Resultado','Observações','Ação corretiva','Avisos',...I.map(i=>i[1]),'Leitura','Hora da leitura',...LC.map(c=>c[1])],R=[H];
+for(const t of l){const b=[t.gnome,t.tipo,dbr(t.data),t.ini,t.fim,dur(t),t.resp,t.h0,t.h1,t.c0,t.c1,t.vb0,semC(t)?'':t.transf,t.res,t.obs,t.acao,(t.avisos||[]).join(' '),...I.map(i=>i[2]&&semC(t)?'':(t.ck[i[0]]||'')+(t.ck[i[0]]==='Problema'&&t.no[i[0]]?': '+t.no[i[0]]:''))],L=LT(t);(L.length?L:[{}]).forEach((x,i)=>R.push([...b,L.length?i+1:'',x.h,...LC.map(c=>x[c[0]])]))}
+return'\ufeff'+R.map(r=>r.map(q).join(';')).join('\r\n')}
+// ---- PDF
+const slug=s=>String(s||'gerador').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase();
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';let lp=null;
+const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.crossOrigin='anonymous';e.src=CDN+u;e.onload=ok;e.onerror=()=>{e.remove();no({code:'lib'})};document.head.append(e)});
+const libs=()=>lp??=js('jspdf/2.5.1/jspdf.umd.min.js').then(()=>js('jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')).catch(e=>{lp=null;throw e});
+// as fontes padrão do PDF só têm letras latinas
+const lat=s=>String(s??'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'');
+function pdf(lista){const D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=14,W=182,azul=[29,43,216],verm=[179,23,15];let y;
+ const cabe=h=>{if(y+h>280){D.addPage();y=16}};
+ const tit=t=>{cabe(22);D.setFont('helvetica','bold').setFontSize(11.5).setTextColor(20);D.text(t,M,y+5);y+=7.5};
+ const tab=o=>{D.autoTable({startY:y,margin:{left:M,right:M,top:16,bottom:18},theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:1.5,textColor:20,lineColor:205,lineWidth:.15,overflow:'linebreak'},headStyles:{fillColor:azul,textColor:255,fontStyle:'bold'},rowPageBreak:'avoid',...o});y=D.lastAutoTable.finalY+5};
+ const par=(t,v)=>{if(!v)return;tit(t);tab({theme:'plain',body:[[lat(v)]],styles:{font:'helvetica',fontSize:10,cellPadding:{top:0,bottom:1,left:0,right:0},textColor:20,overflow:'linebreak'}})};
+ lista.forEach((t,n)=>{if(n)D.addPage();
+  D.setFillColor(...azul).rect(0,0,210,24,'F');D.setTextColor(255).setFont('helvetica','bold').setFontSize(17);D.text('Relatório de teste de gerador',M,11);
+  D.setFont('helvetica','normal').setFontSize(10.5);D.text(D.splitTextToSize(lat(t.gnome+' | '+dbr(t.data)+' | '+t.tipo),W)[0],M,18.5);y=30;
+  D.setFont('helvetica','bold').setFontSize(13).setTextColor(...(t.res==='Reprovado'?verm:t.res==='Aprovado'?[11,107,58]:[20,20,20]));D.text('Resultado: '+lat(t.res||'não informado'),M,y+2);y+=7;
+  const g=ger.find(x=>x.id===t.gid)||{},k=t.g||{},ident=[['Local',g.local],['Usina',g.usina],['Potência nominal',k.kva&&k.kva+' kVA'+(k.fp?', FP '+k.fp:'')],['Tensão e frequência',k.v&&k.v+' V'+(k.hz?', '+k.hz+' Hz':'')],['Nº de série',g.serie],['Motor',g.motor],['Alternador',g.alt]].filter(x=>x[1]);
+  const fora=['Gerador','Geradores','Tipo','Data','Itens OK','Não se aplica','Observações','Ação corretiva'],cel=[...ident,...linhas(t).filter(x=>!fora.includes(x[0]))],R=[];
+  for(let i=0;i<cel.length;i+=2)R.push([cel[i][0],lat(cel[i][1]),cel[i+1]?.[0]||'',lat(cel[i+1]?.[1])]);
+  if(t.gs){tit('Geradores testados');tab({head:[['Gerador','Potência','Motor']],body:t.gs.map(x=>{const y=ger.find(z=>z.id===x.id)||{};return[lat(x.nome),y.kva?y.kva+' kVA':'',lat(y.motor)]})})}
+  tit(t.gs?'Teste':'Identificação e medições');tab({body:R,columnStyles:{0:{cellWidth:33,textColor:90},1:{cellWidth:58},2:{cellWidth:33,textColor:90},3:{cellWidth:58}}});
+  if(t.avisos?.length)par('Avisos',t.avisos.map(a=>'- '+a).join('\n'));
+  const L=LT(t);if(L.length){tit('Leituras');tab({head:[['Hora',...LC.map(c=>lat(c[1]))]],body:L.map(l=>[lat(l.h||'-'),...LC.map(c=>lat(l[c[0]]||'-'))]),styles:{font:'helvetica',fontSize:7.5,cellPadding:1.2,textColor:20,lineColor:205,lineWidth:.15,halign:'center',valign:'middle'}})}
+  if(mk(t)){tit('Checklist');const C=[];for(const[s,l]of CK){const v=l.filter(i=>t.ck[i[0]]&&!(i[2]&&semC(t)));if(v.length)C.push([{content:s,colSpan:3,styles:{fillColor:[241,241,245],fontStyle:'bold'}}],...v.map(i=>[i[1],t.ck[i[0]],lat(t.ck[i[0]]==='Problema'?t.no[i[0]]:'')]))}
+  tab({head:[['Item','Situação','O que foi encontrado']],body:C,columnStyles:{0:{cellWidth:88},1:{cellWidth:26},2:{cellWidth:68}},didParseCell:c=>{if(c.section==='body'&&c.column.index===1&&c.cell.raw==='Problema'){c.cell.styles.textColor=verm;c.cell.styles.fontStyle='bold'}}});}
+  par('Observações',t.obs);par('Ação corretiva, responsável e prazo',t.acao);
+  cabe(30);y+=18;D.setDrawColor(90).setLineWidth(.2).line(M,y,M+82,y).line(M+100,y,M+W,y);D.setFont('helvetica','normal').setFontSize(9).setTextColor(60);D.text(D.splitTextToSize('Quem fez o teste: '+lat(t.resp),82),M,y+4.5);D.text('Responsável técnico',M+100,y+4.5);
+ });
+ const N=D.getNumberOfPages();for(let i=1;i<=N;i++){D.setPage(i);D.setFont('helvetica','normal').setFontSize(8).setTextColor(110);D.text('Gerado em '+dbr(hoje())+' às '+agora(),M,291);D.text(`Página ${i} de ${N}`,196,291,{align:'right'})}
+ return D.output('blob')}
+$('v-historico').addEventListener('change',e=>{if(e.target.id==='fg')fg=e.target.value;else if(e.target.id==='fr')fr=e.target.value;const i=e.target.id;rHist();$(i)?.focus()});
+$('v-historico').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,A=i=>tst.find(t=>t.id===i);
+ if(d.ab){ab=ab===d.ab?null:d.ab;rHist();$('v-historico').querySelector(`[data-ab="${CSS.escape(d.ab)}"]`)?.focus()}
+ else if(d.cp){const t=texto(A(d.cp));try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.minHeight='220px';b.parentNode.after(a);a.select();b.textContent='Copie o texto abaixo'}}
+ else if(d.ed){const{avisos,quando,...r}=structuredClone(A(d.ed));F=r;abt=!!(mk(r)||LT(r).length);rForm();location.hash='novo';scrollTo(0,0)}
+ else if(d.del)dois(b,'Excluir de vez?',async()=>{b.disabled=true;try{await db.doc('testes/'+d.del).delete();aviso('Teste excluído.')}catch(x){b.disabled=false;aviso(erro(x),1)}});
+ else if(d.pdf||b.id==='pdfs'){const l=d.pdf?[A(d.pdf)]:filtr(),o=b.textContent;b.disabled=true;b.textContent='Gerando…';
+  try{await libs();const t=l[0],nome=d.pdf?`teste-${slug(t.gnome)}-${t.data}.pdf`:`testes-geradores-${hoje()}.pdf`;await dl.save({filename:nome,data:pdf(l)})}catch(x){if(x?.code!=='declined')aviso(x?.code==='lib'?'Não foi possível carregar o gerador de PDF. Feche e abra o app.':'Não foi possível baixar o PDF aqui.',1),scrollTo(0,0)}
+  b.disabled=false;b.textContent=o}
+ else if(b.id==='csv')try{await dl.save({filename:'testes-geradores-'+hoje()+'.csv',data:csv(filtr())})}catch(x){if(x?.code!=='declined')aviso('Não foi possível baixar o arquivo aqui.',1)}});
+// ---- geradores
+function rGer(){const g=ed;$('v-geradores').innerHTML=g?`<h2>${g.id?'Editar gerador':'Novo gerador'}</h2><p class="mut">Copie os dados da placa. Os limites de óleo e água vêm do manual do motor; em branco, não geram aviso.</p><form id="fger"><div class="g">${GF.map(([k,l,t])=>`<div class="${t==='f'?'f':''}"><label for="g-${k}">${l}</label><input id="g-${k}" ${t==='n'?'inputmode="decimal"':''} ${k==='nome'?'required':''} autocomplete="off" value="${E(g[k])}"></div>`).join('')}</div><div class="row" style="margin-top:18px"><button class="p">Salvar gerador</button><button type="button" id="gx">Cancelar</button>${g.id?'<button type="button" class="d" id="gd">Excluir</button>':''}</div></form>`
+:`<h2>Geradores cadastrados</h2>${ger.map(g=>`<div class="tst"><button data-g="${E(g.id)}"><strong>${E(g.nome)}</strong><span class="mut">${E([g.local,g.kva&&g.kva+' kVA',g.v&&g.v+' V',g.modelo].filter(Boolean).join(', ')||'Toque para completar os dados')}</span></button></div>`).join('')||`<p class="mut">${pronto?'Nenhum gerador ainda.':'Carregando…'}</p>`}<p style="margin-top:18px"><button class="p" id="gn">Cadastrar gerador</button></p>
+<details><summary>Limites usados nos avisos</summary><p class="mut">Valores de partida, para ajustar ao plano de manutenção e ao manual do fabricante. Os avisos não decidem o resultado do teste.</p><form id="fcr"><div class="g">${CR.map(([k,l])=>`<div><label for="c-${k}">${l}</label><input id="c-${k}" inputmode="decimal" autocomplete="off" value="${E(crit[k])}"></div>`).join('')}</div><p style="margin-top:16px"><button>Salvar limites</button></p></form></details>`}
+$('v-geradores').addEventListener('input',e=>{if(ed&&e.target.id.startsWith('g-'))ed[e.target.id.slice(2)]=e.target.value});
+$('v-geradores').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){ed={...ger.find(g=>g.id===b.dataset.g)};rGer();scrollTo(0,0)}
+ else if(b.id==='gn'){ed={fp:'0,8',hz:'60'};rGer();$('g-nome').focus()}
+ else if(b.id==='gx'){ed=null;rGer()}
+ else if(b.id==='gd')dois(b,'Excluir? Os testes ficam.',async()=>{try{await db.doc('geradores/'+ed.id).delete();ed=null;rGer();aviso('Gerador excluído.')}catch(x){aviso(erro(x),1)}})});
+$('v-geradores').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
+ try{if(e.target.id==='fcr'){const c={};for(const[k]of CR)c[k]=$('c-'+k).value.trim()||DEF[k];if(Object.values(c).some(v=>num(v)==null)){aviso('Use só números nos limites.',1);if(b)b.disabled=false;return}await grava('config/criterios',c);aviso('Limites salvos.')}
+ else{const{id,...r}=ed;ed.id=id||uid();await grava('geradores/'+ed.id,r);ed=null;rGer();aviso('Gerador salvo.')}}catch(x){aviso(erro(x),1);scrollTo(0,0)}if(b)b.disabled=false});
+// ---- navegação e dados
+function rota(){let v=location.hash.slice(1);if(!['novo','historico','geradores'].includes(v))v='novo';for(const s of['novo','historico','geradores'])$('v-'+s).hidden=s!==v;for(const a of document.querySelectorAll('nav a'))a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');$('bar').hidden=v!=='novo';if(v!=='historico')rec=null;if(v==='historico'){rHist();libs().catch(()=>{})}if(v==='geradores'&&!$('v-geradores').contains(document.activeElement))rGer()}
+addEventListener('hashchange',()=>{rota();scrollTo(0,0)});
+async function dados(){claude.use('downloads').then(d=>{dl=d;if(!$('v-historico').hidden)rHist()}).catch(()=>{});
+ const T=setTimeout(()=>aviso('Os registros ainda não carregaram. O que você preencher fica guardado neste aparelho.',1),10000);
+ try{db=await claude.use('db')}catch{}
+ if(!db){clearTimeout(T);aviso('Este navegador não permite guardar os registros. Saia do modo anônimo ou use outro navegador.',1);return}
+ const vem={g:0,t:0},fim=()=>{if(vem.g&&vem.t&&!pronto){pronto=true;clearTimeout(T);aviso('')}};
+ const mal=e=>{clearTimeout(T);aviso('A ligação com os registros caiu. Recarregue a página para continuar; o preenchimento está guardado.',1)};
+ const lista=s=>s.docs.map(d=>({...d.data(),id:d.id}));
+ db.collection('geradores').onSnapshot(s=>{ger=lista(s).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR',{numeric:true}));if(!s.metadata.fromCache)vem.g=1;fim();$('f-gid').innerHTML=optG();if(ger.length===1&&!F.gid){F.gid=ger[0].id;F.gnome=ger[0].nome;$('f-gid').value=F.gid}calc();if(!$('v-geradores').hidden&&!ed)rGer();if(!$('v-historico').hidden)rHist()},mal);
+ db.collection('testes').orderBy('quando','desc').limit(1000).onSnapshot(s=>{tst=lista(s).filter(t=>t.data&&Array.isArray(t.L)).map(t=>({...t,ck:t.ck||{},no:t.no||{}}));if(!s.metadata.fromCache)vem.t=1;fim();calc();if(!$('v-historico').hidden)rHist()},mal);
+ db.doc('config/criterios').onSnapshot(s=>{crit={...DEF,...(s.data()||{})};calc();if(!$('v-geradores').hidden&&!ed&&!$('v-geradores').contains(document.activeElement))rGer()},()=>{})}
+function start(d){F=d?.F?.L?d.F:rasc();ed=d?.ed||null;rForm();rota();if(window.claude?.use)dados();else aviso('Abra esta página pelo claude.ai para salvar os registros.',1)}
+const h=window.claude?.hot;h?.snapshot?.(()=>({F,ed}));
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}</script></body></html>
