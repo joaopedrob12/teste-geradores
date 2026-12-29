@@ -4,7 +4,7 @@
 const SEM={"geradores/pa4773": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 2 (PA4773)", "serie": "PA4773", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI49", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
 "geradores/pa4775": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 1 (PA4775)", "serie": "PA4775", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
 "geradores/pa4776": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 3 (PA4776)", "serie": "PA4776", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
-"geradores/pa4781": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 4 (PA4781)", "serie": "PA4781", "kva": "750", "modelo": "RVW750PRC", "motor": "Volvo TWD1645GE", "alt": "WEG AG10315M120ZI B15T", "usina": "Usina 2250 kVA (3 x 750 kVA)"}};
+"geradores/pa4781": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 4 (PA4781)", "serie": "PA4781", "kva": "750", "modelo": "RVW750PRC", "motor": "Volvo TWD1645GE", "alt": "WEG AG10315M120ZI B15T", "usina": "Usina 2250 kVA (3 x 750 kVA)", "fora": "1"}};
 // numeração 1 a 4 dada depois: troca os nomes antigos no que já estava salvo
 const NUM={PA4775:1,PA4773:2,PA4776:3,PA4781:4};
 function renomeia(p,v){const n=JSON.parse(JSON.stringify(v).replace(/Gerador 7[05]0 kVA \((PA47\d\d)\)/g,(m,s)=>NUM[s]?`Gerador ${NUM[s]} (${s})`:m));
@@ -15,7 +15,10 @@ const abre=new Promise((ok,no)=>{const r=indexedDB.open('registro-geradores',1);
  return new Promise(ok=>{const t=d.transaction('docs','readwrite'),s=t.objectStore('docs');for(const[p,v]of Object.entries(SEM)){const q=s.get(p);q.onsuccess=()=>{if(!q.result)s.put(v,p)}}
  t.oncomplete=()=>{try{localStorage.setItem('semente','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})}).then(d=>{try{if(localStorage.getItem('numeros'))return d}catch{}
  return new Promise(ok=>{const t=d.transaction('docs','readwrite'),q=t.objectStore('docs').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;if(/^(geradores|testes)\//.test(c.key)){const n=renomeia(c.key,c.value);if(JSON.stringify(n)!==JSON.stringify(c.value))c.update(n)}c.continue()};
- t.oncomplete=()=>{try{localStorage.setItem('numeros','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})});
+ t.oncomplete=()=>{try{localStorage.setItem('numeros','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})}).then(d=>{try{if(localStorage.getItem('uso4'))return d}catch{}
+ // Gerador 4 fora de uso desde 29/12/2026: marca uma vez, sem mexer em quem já escolheu
+ return new Promise(ok=>{const t=d.transaction('docs','readwrite'),s=t.objectStore('docs'),q=s.get('geradores/pa4781');q.onsuccess=()=>{if(q.result&&q.result.fora===undefined)s.put({...q.result,fora:'1'},'geradores/pa4781')};
+ t.oncomplete=()=>{try{localStorage.setItem('uso4','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})});
 abre.catch(()=>{});
 const tx=async(modo,f)=>{const d=await abre;return new Promise((ok,no)=>{const t=d.transaction('docs',modo),q=f(t.objectStore('docs'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'})})};
 const subs=new Set,avisa=()=>subs.forEach(f=>f());
@@ -44,7 +47,7 @@ const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const okDoc=(p,v)=>obj(v)&&(!p.startsWith('testes/')||(typeof v.data==='string'&&Array.isArray(v.L)&&v.L.every(obj)&&obj(v.ck)&&obj(v.no)))&&(!p.startsWith('geradores/')||typeof v.nome==='string');
 async function importa(txt){let j;try{j=JSON.parse(txt)}catch{}if(j?.formato!=='registro-geradores'||!obj(j.docs))throw 0;
  let l=Object.entries(j.docs);if(l.some(([p,v])=>!boa(p)||!okDoc(p,v)))throw 0;l=l.map(([p,v])=>[p,renomeia(p,v)]);const tem=Object.fromEntries(await todos('')),q=v=>v?.editado||v?.salvo||'';
- const novos=l.filter(([p,v])=>!tem[p]||(p.startsWith('testes/')?q(v)>q(tem[p]):true));await tx('readwrite',s=>{for(const[p,v]of novos)s.put(v,p)});mudou();
+ const novos=l.filter(([p,v])=>!tem[p]||(p.startsWith('testes/')?q(v)>q(tem[p]):true));await tx('readwrite',s=>{for(const[p,v]of novos)s.put(p.startsWith('geradores/')&&v.fora===undefined&&tem[p]?.fora!==undefined?{...v,fora:tem[p].fora}:v,p)});mudou();
  const c=k=>l.filter(([p])=>p.startsWith(k)).length;return`Cópia lida: ${c('testes/')} testes e ${c('geradores/')} geradores.`}
 addEventListener('DOMContentLoaded',()=>{mostra();
  const rota=()=>{$('v-backup').hidden=location.hash!=='#geradores'};rota();addEventListener('hashchange',rota);
