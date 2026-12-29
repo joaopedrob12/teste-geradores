@@ -100,10 +100,10 @@ const txC=c=>`${c.no}. Ação: ${c.a}. Responsável: ${c.r}. Prazo: ${dbr(c.p)}.
 const TD='todos',med=f=>f.gid!==TD,cob=(t,id)=>t.gid===id||t.gid===TD&&(t.gs||[]).some(g=>g.id===id),mk=t=>Object.keys(t.ck).length;
 // vários geradores: gid 'todos' e a escolha em gs
 const sel=f=>!f.gid?[]:f.gid===TD?(f.gs||ger).map(g=>g.id):[f.gid];
-const nomeV=f=>{const S=sel(f);if(!f.gs||ger.every(g=>S.includes(g.id)))return'Todos os geradores';const n=f.gs.map(x=>{const g=ger.find(y=>y.id===x.id);return{s:g?.serie,n:g?.nome||x.nome}}),c=n.every(x=>x.s);return(c?'Geradores ':'')+n.map(x=>c?x.s:x.n).join(', ').replace(/, ([^,]*)$/,' e $1')};
+const nomeV=f=>{const S=sel(f);if(!f.gs||ger.every(g=>S.includes(g.id)))return'Todos os geradores';const n=f.gs.map(x=>ger.find(y=>y.id===x.id)?.nome||x.nome),c=n.every(x=>/^Gerador ./.test(x));return(c?'Geradores ':'')+n.map(x=>c?x.slice(8):x).join(', ').replace(/, ([^,]*)$/,' e $1')};
 const nomin=f=>f.gid===TD?{nome:nomeV(f)}:ger.find(g=>g.id===f.gid)||f.g||{};
 // geradores medidos no mensal: os salvos no teste ou, num teste novo, os cadastrados
-const quais=f=>!f.gid?[]:f.gid===TD?(f.gs||ger).map(g=>({id:g.id,nome:g.nome})):[{id:f.gid,nome:nomin(f).nome||f.gnome||'Gerador'}];
+const quais=f=>!f.gid?[]:f.gid===TD?(f.gs||ger).map(g=>({id:g.id,nome:ger.find(x=>x.id===g.id)?.nome||g.nome})):[{id:f.gid,nome:nomin(f).nome||f.gnome||'Gerador'}];
 const nomK=id=>{const g=ger.find(x=>x.id===id),n=g&&num(g.kva)*num(g.fp);return n||null};
 const medM=f=>mens(f)?quais(f).map(g=>{const m=f.M?.[g.id]||{},n=num(m.nom)??nomK(g.id),k=num(m.kw);return{...g,m,n,pc:n&&k!=null?k/n*100:null}}):[];
 const dur=f=>{if(!f.ini||!f.fim)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3,5);return(m(f.fim)-m(f.ini)+1440)%1440};
@@ -197,7 +197,7 @@ $('salvar').onclick=async()=>{if(salvando)return;
   if(x.length){$('bm').textContent=`${n}: falta ${x.map(y=>y[1]).join(', ')}.`;$('det').open=abt=true;const el=$(x[0][0]);el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}}
  if(!db){$('bm').textContent='Sem acesso aos registros. O preenchimento ficou guardado neste aparelho.';return}
  salvando=true;$('salvar').disabled=true;$('bm').textContent='Salvando…';const lento=setTimeout(()=>$('bm').textContent='Ainda sem confirmação. Não feche a página.',12000);
- const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=r.gs||ger.map(g=>({id:g.id,nome:g.nome}));r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;if(mens(r)){for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k];r.M=Object.fromEntries(medM({...r,id}).map(({id:i,m,n})=>[i,{...Object.fromEntries([...MF.map(k=>k[0]),'mot'].map(k=>[k,String(m[k]||'').trim()])),nom:n??''}]))}else delete r.M;r.avisos=avisos(r);r[id?'editado':'salvo']=new Date().toISOString();
+ const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=quais(r);r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;if(mens(r)){for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k];r.M=Object.fromEntries(medM({...r,id}).map(({id:i,m,n})=>[i,{...Object.fromEntries([...MF.map(k=>k[0]),'mot'].map(k=>[k,String(m[k]||'').trim()])),nom:n??''}]))}else delete r.M;r.avisos=avisos(r);r[id?'editado':'salvo']=new Date().toISOString();
  for(const i of CK.flatMap(x=>x[1]))if(i[2]&&semC(F)){delete r.ck[i[0]];delete r.no[i[0]]}
  r.ac=Object.fromEntries(itens(r).filter(i=>r.ck[i[0]]==='Problema'&&Object.values(F.ac?.[i[0]]||{}).some(Boolean)).map(([k])=>[k,Object.fromEntries(['a','r','p','f'].map(c=>[c,String(F.ac[k][c]||'').trim()]))]));if(!Object.keys(r.ac).length)delete r.ac;
  let ok=false;try{await grava('testes/'+(id||r.nid),r);ok=true}catch(e){$('bm').textContent=erro(e)}
@@ -237,7 +237,7 @@ function pdf(lista){const D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=14
  lista.forEach((t,n)=>{if(n)D.addPage();
   D.setFillColor(...azul).rect(0,0,210,24,'F');D.setTextColor(255).setFont('helvetica','bold').setFontSize(17);D.text('Relatório de teste de gerador',M,11);
   const lg=$('logo');D.setFillColor(255).roundedRect(150,2.5,46,19,1.5,1.5,'F');D.addImage(lg.src,'PNG',153,12-20*lg.naturalHeight/lg.naturalWidth,40,40*lg.naturalHeight/lg.naturalWidth,'logo');
-  D.setFont('helvetica','normal').setFontSize(10.5);D.text(D.splitTextToSize(lat(t.gnome+' | '+dbr(t.data)+' | '+t.tipo),130)[0],M,18.5);y=30;
+  D.setFont('helvetica','normal').setFontSize(10.5);const sub=lat(t.gnome+' | '+dbr(t.data)+' | '+t.tipo);for(let z=10.5;z>8&&D.getTextWidth(sub)>130;)D.setFontSize(z-=.5);D.text(D.splitTextToSize(sub,130)[0],M,18.5);y=30;
   D.setFont('helvetica','bold').setFontSize(13).setTextColor(...(t.res==='Reprovado'?verm:t.res==='Aprovado'?[11,107,58]:[20,20,20]));D.text('Resultado: '+lat(t.res||'não informado'),M,y+2);y+=7;
   const g=ger.find(x=>x.id===t.gid)||{},k=t.g||{},ident=[['Local',g.local],['Usina',g.usina],['Potência nominal',k.kva&&k.kva+' kVA'+(k.fp?', FP '+k.fp:'')],['Tensão e frequência',k.v&&k.v+' V'+(k.hz?', '+k.hz+' Hz':'')],['Nº de série',g.serie],['Motor',g.motor],['Alternador',g.alt]].filter(x=>x[1]);
   const fora=['Gerador','Geradores','Tipo','Data','Itens OK','Não se aplica','Observações','Ação corretiva'],cel=[...ident,...linhas(t).filter(x=>!fora.includes(x[0])&&!x[0].startsWith('Correção: '))],R=[];

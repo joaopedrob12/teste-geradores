@@ -1,13 +1,21 @@
 // Faz o papel do banco e dos downloads quando a página roda como app: tudo fica no IndexedDB do aparelho.
 {
 // geradores que já vêm preenchidos na primeira abertura
-const SEM={"geradores/pa4773": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 700 kVA (PA4773)", "serie": "PA4773", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI49", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
-"geradores/pa4775": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 700 kVA (PA4775)", "serie": "PA4775", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
-"geradores/pa4776": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 700 kVA (PA4776)", "serie": "PA4776", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
-"geradores/pa4781": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 750 kVA (PA4781)", "serie": "PA4781", "kva": "750", "modelo": "RVW750PRC", "motor": "Volvo TWD1645GE", "alt": "WEG AG10315M120ZI B15T", "usina": "Usina 2250 kVA (3 x 750 kVA)"}};
+const SEM={"geradores/pa4773": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 2 (PA4773)", "serie": "PA4773", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI49", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
+"geradores/pa4775": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 1 (PA4775)", "serie": "PA4775", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
+"geradores/pa4776": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 3 (PA4776)", "serie": "PA4776", "kva": "700", "modelo": "RVW700PRC", "motor": "Volvo TWD1645GE", "alt": "WEG GTA312AI47", "usina": "Usina 2100 kVA (3 x 700 kVA)"},
+"geradores/pa4781": {"fp": "0,8", "v": "380", "hz": "60", "poMin": "3", "tanque": "650", "painel": "DSE 8610 MKII, disjuntor ABB XT7 motorizado", "nome": "Gerador 4 (PA4781)", "serie": "PA4781", "kva": "750", "modelo": "RVW750PRC", "motor": "Volvo TWD1645GE", "alt": "WEG AG10315M120ZI B15T", "usina": "Usina 2250 kVA (3 x 750 kVA)"}};
+// numeração 1 a 4 dada depois: troca os nomes antigos no que já estava salvo
+const NUM={PA4775:1,PA4773:2,PA4776:3,PA4781:4};
+function renomeia(p,v){const n=JSON.parse(JSON.stringify(v).replace(/Gerador 7[05]0 kVA \((PA47\d\d)\)/g,(m,s)=>NUM[s]?`Gerador ${NUM[s]} (${s})`:m));
+ if(p.startsWith('testes/')&&Array.isArray(n.gs)){n.gs.sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR',{numeric:true}));
+  if(/^Geradores PA47/.test(n.gnome))n.gnome='Geradores '+n.gs.map(g=>g.nome.replace(/^Gerador /,'')).join(', ').replace(/, ([^,]*)$/,' e $1')}
+ return n}
 const abre=new Promise((ok,no)=>{const r=indexedDB.open('registro-geradores',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).then(d=>{try{if(localStorage.getItem('semente'))return d}catch{}
  return new Promise(ok=>{const t=d.transaction('docs','readwrite'),s=t.objectStore('docs');for(const[p,v]of Object.entries(SEM)){const q=s.get(p);q.onsuccess=()=>{if(!q.result)s.put(v,p)}}
- t.oncomplete=()=>{try{localStorage.setItem('semente','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})});
+ t.oncomplete=()=>{try{localStorage.setItem('semente','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})}).then(d=>{try{if(localStorage.getItem('numeros'))return d}catch{}
+ return new Promise(ok=>{const t=d.transaction('docs','readwrite'),q=t.objectStore('docs').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return;if(/^(geradores|testes)\//.test(c.key)){const n=renomeia(c.key,c.value);if(JSON.stringify(n)!==JSON.stringify(c.value))c.update(n)}c.continue()};
+ t.oncomplete=()=>{try{localStorage.setItem('numeros','1')}catch{}ok(d)};t.onerror=t.onabort=()=>ok(d)})});
 abre.catch(()=>{});
 const tx=async(modo,f)=>{const d=await abre;return new Promise((ok,no)=>{const t=d.transaction('docs',modo),q=f(t.objectStore('docs'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no({code:t.error?.name==='QuotaExceededError'?'quota_exceeded':'unavailable'})})};
 const subs=new Set,avisa=()=>subs.forEach(f=>f());
@@ -35,7 +43,7 @@ const boa=p=>/^(geradores|testes)\/[\w-]{1,80}$|^config\/criterios$/.test(p);
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const okDoc=(p,v)=>obj(v)&&(!p.startsWith('testes/')||(typeof v.data==='string'&&Array.isArray(v.L)&&v.L.every(obj)&&obj(v.ck)&&obj(v.no)))&&(!p.startsWith('geradores/')||typeof v.nome==='string');
 async function importa(txt){let j;try{j=JSON.parse(txt)}catch{}if(j?.formato!=='registro-geradores'||!obj(j.docs))throw 0;
- const l=Object.entries(j.docs);if(l.some(([p,v])=>!boa(p)||!okDoc(p,v)))throw 0;const tem=Object.fromEntries(await todos('')),q=v=>v?.editado||v?.salvo||'';
+ let l=Object.entries(j.docs);if(l.some(([p,v])=>!boa(p)||!okDoc(p,v)))throw 0;l=l.map(([p,v])=>[p,renomeia(p,v)]);const tem=Object.fromEntries(await todos('')),q=v=>v?.editado||v?.salvo||'';
  const novos=l.filter(([p,v])=>!tem[p]||(p.startsWith('testes/')?q(v)>q(tem[p]):true));await tx('readwrite',s=>{for(const[p,v]of novos)s.put(v,p)});mudou();
  const c=k=>l.filter(([p])=>p.startsWith(k)).length;return`Cópia lida: ${c('testes/')} testes e ${c('geradores/')} geradores.`}
 addEventListener('DOMContentLoaded',()=>{mostra();
