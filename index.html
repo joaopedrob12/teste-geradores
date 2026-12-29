@@ -259,33 +259,37 @@ const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.cro
 const libs=()=>lp??=js('jspdf/2.5.1/jspdf.umd.min.js').then(()=>js('jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')).catch(e=>{lp=null;throw e});
 // as fontes padrão do PDF só têm letras latinas
 const lat=s=>String(s??'').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,'-').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'');
-function pdf(lista){const D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=14,W=182,azul=[29,43,216],verm=[179,23,15];let y;
- const cabe=h=>{if(y+h>280){D.addPage();y=16}};
- const tit=t=>{cabe(22);D.setFont('helvetica','bold').setFontSize(11.5).setTextColor(20);D.text(t,M,y+5);y+=7.5};
- const tab=o=>{D.autoTable({startY:y,margin:{left:M,right:M,top:16,bottom:18},theme:'grid',styles:{font:'helvetica',fontSize:9,cellPadding:1.5,textColor:20,lineColor:205,lineWidth:.15,overflow:'linebreak'},headStyles:{fillColor:azul,textColor:255,fontStyle:'bold'},rowPageBreak:'avoid',...o});y=D.lastAutoTable.finalY+5};
- const par=(t,v)=>{if(!v)return;tit(t);tab({theme:'plain',body:[[lat(v)]],styles:{font:'helvetica',fontSize:10,cellPadding:{top:0,bottom:1,left:0,right:0},textColor:20,overflow:'linebreak'}})};
- lista.forEach((t,n)=>{if(n)D.addPage();
+// folha A4 com margens de 10 mm
+const M=10,W=190;
+function desenha(D,t,z){const azul=[29,43,216],verm=[179,23,15];let y;
+ const cabe=h=>{if(y+h>286){D.addPage();y=16}};
+ const tit=t=>{cabe(16*z);D.setFont('helvetica','bold').setFontSize(11*z).setTextColor(20);D.text(t,M,y+4*z);y+=5.6*z};
+ const tab=o=>{D.autoTable({startY:y,margin:{left:M,right:M,top:16,bottom:11},theme:'grid',styles:{font:'helvetica',fontSize:9*z,cellPadding:{vertical:.8*z,horizontal:1.5},textColor:20,lineColor:205,lineWidth:.15,overflow:'linebreak'},headStyles:{fillColor:azul,textColor:255,fontStyle:'bold'},rowPageBreak:'avoid',...o});y=D.lastAutoTable.finalY+2.4*z};
+ const par=(t,v)=>{if(!v)return;tit(t);tab({theme:'plain',body:[[lat(v)]],styles:{font:'helvetica',fontSize:9.5*z,cellPadding:{top:0,bottom:.4,left:0,right:0},textColor:20,overflow:'linebreak'}})};
   D.setFillColor(...azul).rect(0,0,210,24,'F');D.setTextColor(255).setFont('helvetica','bold').setFontSize(17);D.text('Relatório de teste de gerador',M,11);
-  const lg=$('logo');D.setFillColor(255).roundedRect(150,2.5,46,19,1.5,1.5,'F');D.addImage(lg.src,'PNG',153,12-20*lg.naturalHeight/lg.naturalWidth,40,40*lg.naturalHeight/lg.naturalWidth,'logo');
-  D.setFont('helvetica','normal').setFontSize(10.5);const sub=lat(t.gnome+' | '+dbr(t.data)+' | '+t.tipo);for(let z=10.5;z>8&&D.getTextWidth(sub)>130;)D.setFontSize(z-=.5);D.text(D.splitTextToSize(sub,130)[0],M,18.5);y=30;
-  D.setFont('helvetica','bold').setFontSize(13).setTextColor(...(t.res==='Reprovado'?verm:t.res==='Aprovado'?[11,107,58]:[20,20,20]));D.text('Resultado: '+lat(t.res||'não informado'),M,y+2);y+=7;
+  const lg=$('logo');D.setFillColor(255).roundedRect(154,2.5,46,19,1.5,1.5,'F');D.addImage(lg.src,'PNG',157,12-20*lg.naturalHeight/lg.naturalWidth,40,40*lg.naturalHeight/lg.naturalWidth,'logo');
+  D.setFont('helvetica','normal').setFontSize(10.5);const sub=lat(t.gnome+' | '+dbr(t.data)+' | '+t.tipo);for(let z=10.5;z>8&&D.getTextWidth(sub)>130;)D.setFontSize(z-=.5);D.text(D.splitTextToSize(sub,130)[0],M,18.5);y=28.5;
+  D.setFont('helvetica','bold').setFontSize(13).setTextColor(...(t.res==='Reprovado'?verm:t.res==='Aprovado'?[11,107,58]:[20,20,20]));D.text('Resultado: '+lat(t.res||'não informado'),M,y+2);y+=5.5;
   const g=ger.find(x=>x.id===t.gid)||{},k=t.g||{},ident=[['Local',g.local],['Usina',g.usina],['Potência nominal',k.kva&&k.kva+' kVA'+(k.fp?', FP '+k.fp:'')],['Tensão e frequência',k.v&&k.v+' V'+(k.hz?', '+k.hz+' Hz':'')],['Nº de série',g.serie],['Motor',g.motor],['Alternador',g.alt]].filter(x=>x[1]);
   const fora=['Gerador','Geradores','Tipo','Data','Itens OK','Não se aplica','Observações','Ação corretiva','Assinatura'],cel=[...ident,...linhas(t).filter(x=>!fora.includes(x[0])&&!x[0].startsWith('Correção: '))],R=[];
   for(let i=0;i<cel.length;i+=2)R.push([cel[i][0],lat(cel[i][1]),cel[i+1]?.[0]||'',lat(cel[i+1]?.[1])]);
-  if(t.gs){tit('Geradores testados');tab({head:[['Gerador','Potência','Motor']],body:t.gs.map(x=>{const y=ger.find(z=>z.id===x.id)||{};return[lat(x.nome),y.kva?y.kva+' kVA':'',lat(y.motor)]})})}
-  tit(t.gs?'Teste':'Identificação e medições');tab({body:R,columnStyles:{0:{cellWidth:33,textColor:90},1:{cellWidth:58},2:{cellWidth:33,textColor:90},3:{cellWidth:58}}});
-  const G=temM(t);if(G.length){tit('Medições de cada gerador');tab({head:[MH.map(lat)],body:G.map(g=>ML(g).map(lat)),styles:{font:'helvetica',fontSize:8.5,cellPadding:1.5,textColor:20,lineColor:205,lineWidth:.15,halign:'center',valign:'middle'},columnStyles:{0:{halign:'left',cellWidth:46}}})}
-  if(t.avisos?.length)par('Avisos',t.avisos.map(a=>'- '+a).join('\n'));
-  const L=LT(t);if(L.length){tit('Leituras');tab({head:[['Hora',...LC.map(c=>lat(c[1]))]],body:L.map(l=>[lat(l.h||'-'),...LC.map(c=>lat(l[c[0]]||'-'))]),styles:{font:'helvetica',fontSize:7.5,cellPadding:1.2,textColor:20,lineColor:205,lineWidth:.15,halign:'center',valign:'middle'}})}
-  if(mk(t)){tit('Checklist');const C=[];for(const[s,l]of CK){const v=l.filter(i=>t.ck[i[0]]&&!(i[2]&&semC(t)));if(v.length)C.push([{content:s,colSpan:3,styles:{fillColor:[241,241,245],fontStyle:'bold'}}],...v.map(i=>[i[1],t.ck[i[0]],lat(t.ck[i[0]]==='Problema'?t.no[i[0]]:'')]))}
-  tab({head:[['Item','Situação','O que foi encontrado']],body:C,columnStyles:{0:{cellWidth:88},1:{cellWidth:26},2:{cellWidth:68}},didParseCell:c=>{if(c.section==='body'&&c.column.index===1&&c.cell.raw==='Problema'){c.cell.styles.textColor=verm;c.cell.styles.fontStyle='bold'}}});}
-  const cs=corr(t);if(cs.length){tit('Correções');tab({head:[['Item','O que foi encontrado','Ação corretiva','Responsável','Prazo','Conclusão']],body:cs.map(c=>[c.n,c.no,c.a,c.r,dbr(c.p),c.f?dbr(c.f):'Pendente'].map(lat)),columnStyles:{0:{cellWidth:36},1:{cellWidth:38},2:{cellWidth:42},3:{cellWidth:26},4:{cellWidth:20},5:{cellWidth:20}},didParseCell:c=>{if(c.section==='body'&&c.column.index===5&&c.cell.raw==='Pendente'){c.cell.styles.textColor=verm;c.cell.styles.fontStyle='bold'}}})}
+  if(t.gs){tit('Geradores testados');const l=t.gs.map(x=>{const y=ger.find(z=>z.id===x.id)||{};return[lat(x.nome),y.kva?y.kva+' kVA':'',lat(y.motor)]}),h=['Gerador','Potência','Motor'],d=l.length>2,b=[];if(d)for(let i=0;i<l.length;i+=2)b.push([...l[i],...(l[i+1]||['','',''])]);tab({head:[d?[...h,...h]:h],body:d?b:l})}
+  tit(t.gs?'Teste':'Identificação e medições');tab({body:R,columnStyles:{0:{cellWidth:33,textColor:90},1:{cellWidth:62},2:{cellWidth:33,textColor:90},3:{cellWidth:62}}});
+  const G=temM(t);if(G.length){tit('Medições de cada gerador');tab({head:[MH.map(lat)],body:G.map(g=>ML(g).map(lat)),styles:{font:'helvetica',fontSize:8.5*z,cellPadding:1*z,textColor:20,lineColor:205,lineWidth:.15,halign:'center',valign:'middle'},columnStyles:{0:{halign:'left',cellWidth:46}}})}
+  // os itens com problema têm quadro próprio
+  const pr=itens(t).filter(i=>t.ck[i[0]]==='Problema'),av=(t.avisos||[]).filter(a=>!pr.some(i=>a.startsWith(i[1]+': problema')));if(av.length){tit('Avisos');const m=av.length>3?Math.ceil(av.length/2):av.length,x=l=>lat(l.map(a=>'- '+a).join('\n'));tab({theme:'plain',body:[av.length>m?[x(av.slice(0,m)),x(av.slice(m))]:[x(av)]],styles:{font:'helvetica',fontSize:9.5*z,cellPadding:{top:0,bottom:.4,left:0,right:2},textColor:20,overflow:'linebreak'},columnStyles:av.length>m?{0:{cellWidth:95},1:{cellWidth:95}}:{}})}
+  const L=LT(t);if(L.length){tit('Leituras');tab({head:[['Hora',...LC.map(c=>lat(c[1]))]],body:L.map(l=>[lat(l.h||'-'),...LC.map(c=>lat(l[c[0]]||'-'))]),styles:{font:'helvetica',fontSize:7.5*z,cellPadding:.9*z,textColor:20,lineColor:205,lineWidth:.15,halign:'center',valign:'middle'}})}
+  if(mk(t)){tit('Checklist');const C=CK.map(([s,l])=>[s,l.filter(i=>t.ck[i[0]]&&!(i[2]&&semC(t)))]).filter(x=>x[1].length).map(([s,l])=>[[s],...l.map(i=>[i[1],t.ck[i[0]]])]),A=C[0],B=C.slice(1).flat(),cel=x=>!x?['','']:x.length<2?[{content:x[0],colSpan:2,styles:{fillColor:[241,241,245],fontStyle:'bold'}}]:x;
+  tab({head:[['Item','Situação','Item','Situação']],body:Array.from({length:Math.max(A.length,B.length)},(_,i)=>[...cel(A[i]),...cel(B[i])]),columnStyles:{0:{cellWidth:77},1:{cellWidth:18},2:{cellWidth:77},3:{cellWidth:18}},didParseCell:c=>{if(c.section==='body'&&c.cell.raw==='Problema'){c.cell.styles.textColor=verm;c.cell.styles.fontStyle='bold'}}})}
+  if(pr.length){tit('Problemas e correções');tab({head:[['Item','O que foi encontrado','Ação corretiva','Responsável','Prazo','Conclusão']],body:pr.map(([k,n])=>{const c=t.ac?.[k];return[n,t.no[k]||'',c?.a||'',c?.r||'',c?.p?dbr(c.p):'',c?c.f?dbr(c.f):'Pendente':''].map(lat)}),columnStyles:{0:{cellWidth:38},1:{cellWidth:43},2:{cellWidth:43},3:{cellWidth:26},4:{cellWidth:20},5:{cellWidth:20}},didParseCell:c=>{if(c.section==='body'&&c.column.index===5&&c.cell.raw==='Pendente'){c.cell.styles.textColor=verm;c.cell.styles.fontStyle='bold'}}})}
   par('Observações',t.obs);par('Ação corretiva, responsável e prazo',t.acao);
-  const as=tracos(t);cabe(as.length?40:30);y+=18;
-  if(as.length){const X=as.flat().map(p=>p[0]),Y=as.flat().map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,e=Math.min(74/(w||1),15/(h||1),.2),ox=M+41-w*e/2,oy=y-1-h*e;D.setDrawColor(20).setLineWidth(.45).setLineCap('round').setLineJoin('round');for(const l of as)l.forEach((p,i)=>{const q=l[i-1]||p;D.line(ox+(q[0]-x0)*e,oy+(q[1]-y0)*e,ox+(p[0]-x0)*e,oy+(p[1]-y0)*e)});D.setLineCap('butt').setLineJoin('miter')}
-  D.setDrawColor(90).setLineWidth(.2).line(M,y,M+82,y).line(M+100,y,M+W,y);D.setFont('helvetica','normal').setFontSize(9).setTextColor(60);D.text(D.splitTextToSize('Quem fez o teste: '+lat(t.resp)+(as.length?'\n'+lat(assTx(t)):''),82),M,y+4.5);D.text('Responsável técnico',M+100,y+4.5);
- });
- const N=D.getNumberOfPages();for(let i=1;i<=N;i++){D.setPage(i);D.setFont('helvetica','normal').setFontSize(8).setTextColor(110);D.text('Gerado em '+dbr(hoje())+' às '+agora(),M,291);D.text(`Página ${i} de ${N}`,196,291,{align:'right'})}
+  const as=tracos(t);cabe(as.length?30:22);y+=as.length?17:12;
+  if(as.length){const X=as.flat().map(p=>p[0]),Y=as.flat().map(p=>p[1]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,e=Math.min(74/(w||1),15/(h||1),.2),ox=M+43-w*e/2,oy=y-1-h*e;D.setDrawColor(20).setLineWidth(.45).setLineCap('round').setLineJoin('round');for(const l of as)l.forEach((p,i)=>{const q=l[i-1]||p;D.line(ox+(q[0]-x0)*e,oy+(q[1]-y0)*e,ox+(p[0]-x0)*e,oy+(p[1]-y0)*e)});D.setLineCap('butt').setLineJoin('miter')}
+  D.setDrawColor(90).setLineWidth(.2).line(M,y,M+86,y).line(M+104,y,M+W,y);D.setFont('helvetica','normal').setFontSize(8.5).setTextColor(60);D.text(D.splitTextToSize('Quem fez o teste: '+lat(t.resp)+(as.length?'\n'+lat(assTx(t)):''),86),M,y+4);D.text('Responsável técnico',M+104,y+4);}
+const folha=()=>new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+// cada teste em uma folha: reduz letra e espaços só até caber
+function pdf(lista){const D=folha();lista.forEach((t,n)=>{if(n)D.addPage();const z=[1,.94,.88,.82,.76,.7].find(z=>{const R=folha();desenha(R,t,z);return R.getNumberOfPages()===1});desenha(D,t,z||.88)});
+ const N=D.getNumberOfPages();for(let i=1;i<=N;i++){D.setPage(i);D.setFont('helvetica','normal').setFontSize(8).setTextColor(110);D.text('Gerado em '+dbr(hoje())+' às '+agora(),M,291);D.text(`Página ${i} de ${N}`,M+W,291,{align:'right'})}
  return D.output('blob')}
 $('v-historico').addEventListener('change',e=>{if(e.target.id==='fg')fg=e.target.value;else if(e.target.id==='fr')fr=e.target.value;const i=e.target.id;rHist();$(i)?.focus()});
 $('v-historico').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,A=i=>tst.find(t=>t.id===i);
