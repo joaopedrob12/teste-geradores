@@ -56,6 +56,7 @@ button.d{color:var(--bad)}button:disabled{opacity:.55;cursor:default}
 .tst{border-bottom:1px solid var(--line)}
 .tst>button{width:100%;text-align:left;border:0;padding:14px 0;font-weight:400;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-radius:0}
 .hd>.res{flex:none}
+#dass{width:min(640px,calc(100vw - 24px));max-width:none;border:0;border-radius:12px;padding:20px;background:var(--bg);color:var(--ink)}#dass::backdrop{background:#000a}#dass h2{margin-top:0}#dass .fim{justify-content:flex-end;margin-top:12px}#ass-m:empty{display:none}
 .ass{display:block;width:100%;aspect-ratio:3;border:1px solid var(--line);border-radius:8px;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #f-ass{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}#ass .row{margin-top:8px;align-items:center;min-height:46px}
 #ass-t:empty{display:none}.ass.v{max-width:300px;margin:0 0 14px}
@@ -150,7 +151,7 @@ const tracos=t=>typeof t.ass!=='string'?[]:t.ass.slice(0,2e4).split(';').map(l=>
 const pinta=l=>l.map(p=>`<path d="M${p.map(q=>q.join(' ')).join('L')}${p.length<2?'h.1':''}"/>`).join('');
 const quando=s=>{const d=new Date(s);return isNaN(d)?'':dbr(hoje(d))+' às '+agora(d)};
 const assTx=t=>tracos(t).length?'Assinado por '+(t.assN||t.resp)+' em '+quando(t.assEm)+(t.editado>t.assEm?'. Registro editado depois, em '+quando(t.editado):''):'';
-function rAss(){const l=tracos(F),fixa=!!F.assEm;$('ass').innerHTML=`<div class="lb">Assinatura de quem fez o teste (opcional)</div><svg class="ass" ${fixa?'':'id="f-ass"'} viewBox="0 0 600 200" role="img" aria-label="${l.length?'Assinatura feita':'Área para assinar'}">${pinta(l)}</svg><div class="row"><span class="mut" id="ass-t">${fixa?E(assTx(F)):l.length?'':'Desenhe com o dedo ou o mouse.'}</span><button type="button" id="ass-x" ${l.length?'':'hidden'}>${fixa?'Assinar de novo':'Apagar assinatura'}</button></div>`}
+function rAss(){const l=tracos(F),fixa=!!F.assEm;$('ass').innerHTML=`<div class="lb">${F.id?'Assinatura de quem fez o teste (opcional)':'Assinatura'}</div><svg class="ass" ${fixa?'':'id="f-ass"'} viewBox="0 0 600 200" role="img" aria-label="${l.length?'Assinatura feita':'Área para assinar'}">${pinta(l)}</svg><div class="row"><span class="mut" id="ass-t">${fixa?E(assTx(F)):l.length?'':'Desenhe com o dedo ou o mouse.'}</span><button type="button" id="ass-x" ${l.length?'':'hidden'}>${fixa?'Assinar de novo':'Apagar assinatura'}</button></div>`}
 function rMens(){const el=$('mens');if(!el)return;const l=medM(F),k=l.map(g=>g.id).join();if(el.dataset.k===k)return;el.dataset.k=k;
 el.innerHTML=l.length?`<h2 style="margin-top:14px">Medições de cada gerador</h2><p class="mut">Anote no fim do teste, com a carga estável. Se algo não foi medido, deixe em branco e diga o motivo.</p>${l.map(({id,nome,m})=>`<div class="lei"><div class="hd"><h3>${E(nome)}</h3><span class="mut" id="mp-${E(id)}"></span></div><div class="g">${MF.map(([k,n],i)=>`<div class="${i===4?'f':''}"><label for="m-${E(id)}-${k}">${n}</label><input id="m-${E(id)}-${k}" data-m="${E(id)}" data-c="${k}" inputmode="decimal" autocomplete="off" value="${E(m[k])}"></div>`).join('')}<div class="f"><label for="m-${E(id)}-mot">Motivo, se algo não foi medido</label><input id="m-${E(id)}-mot" data-m="${E(id)}" data-c="mot" autocomplete="off" value="${E(m.mot)}"></div></div></div>`).join('')}`:mens(F)?'<p class="mut">Marque os geradores para anotar as medições de cada um.</p>':''}
 function rForm(){const c=!semC(F),m=med(F),mc=mens(F);
@@ -163,14 +164,14 @@ ${inp('data','Data (vazia: hoje)',{t:'date',c:'f'})}
 ${inp('ini','Partida',{t:'time'})}${inp('fim','Parada',{t:'time'})}
 <button type="button" data-ag="ini">Partiu agora</button><button type="button" data-ag="fim">Parou agora</button>
 <div class="f" id="mens" ${mc?'':'hidden'}></div>
-<div class="f"><div class="lb">Resultado</div>${seg('Resultado',RES,F.res,'data-res','Reprovado')}</div>${area('obs','Observações')}<div class="f" id="ass"></div></div><div id="avs" style="margin-top:14px"></div>
+<div class="f"><div class="lb">Resultado</div>${seg('Resultado',RES,F.res,'data-res','Reprovado')}</div>${area('obs','Observações')}${F.id?'<div class="f" id="ass"></div>':''}</div><div id="avs" style="margin-top:14px"></div>
 <details id="det" ${abt?'open':''}><summary>${mc?'Checklist':'Medições e checklist'} (opcional)</summary>
 ${mc?'':m?`<div id="pan"></div><div class="g">${inp('h0','Horímetro inicial (h)')}${inp('h1','Horímetro final (h)')}
 ${inp('c0','Combustível antes (%)')}${inp('c1','Combustível depois (%)')}
 ${inp('vb0','Bateria antes da partida (V)',{c:c?'':'f'})}${c?inp('transf','Tempo até assumir a carga (s)'):''}</div>`:'<p class="mut">Horímetro, combustível e leituras são de cada gerador. Para anotá-los, marque um gerador só.</p>'}
 ${CK.map(([t,l],i)=>`<h2>${t}</h2>${l.filter(x=>!(x[2]&&!c)).map(([k,n])=>`<div class="it" data-i="${k}"><span>${n}</span>${seg(n,['OK','Problema','N/A'],F.ck[k],'data-ck','Problema')}<div class="lei" style="grid-column:1/-1;margin:0" id="p-${k}" ${F.ck[k]==='Problema'?'':'hidden'}><div class="g"><div class="f"><label for="n-${k}">O que foi encontrado</label><input id="n-${k}" data-no="${k}" autocomplete="off" value="${E(F.no[k])}"></div>${[['a','Ação corretiva','f'],['r','Responsável','f'],['p','Prazo','','date'],['f','Concluída em (se já foi)','','date']].map(([c,l,w,t])=>`<div class="${w}"><label for="a-${k}-${c}">${l}</label><input id="a-${k}-${c}" data-ac="${k}" data-c="${c}" type="${t||'text'}" autocomplete="off" value="${E(F.ac?.[k]?.[c])}"></div>`).join('')}</div></div></div>`).join('')}${i===1&&m?`<h2>Leituras</h2><p class="mut">Anote com o gerador estabilizado. Sem o valor em kW, a carga é estimada por tensão, corrente e fator de potência.</p><div id="leis">${F.L.map(lei).join('')}</div><button type="button" id="mais">Adicionar leitura</button>`:''}`).join('')}
 <div class="g" id="livre" style="margin-top:18px">${area('acao','Ação corretiva, responsável e prazo')}</div></details>
-${F.id?'':'<p style="margin-top:18px"><button type="button" class="d" id="limpar">Limpar formulário</button></p>'}`;rAss();rMens();calc()}
+${F.id?'':'<p style="margin-top:18px"><button type="button" class="d" id="limpar">Limpar formulário</button></p>'}${F.id?'':'<dialog id="dass" aria-labelledby="dass-h"><h2 id="dass-h">Assine para salvar</h2><p id="dass-r"></p><div id="ass"></div><p id="ass-m" role="status" class="res r" style="margin:12px 0 0"></p><div class="row fim"><button type="button" id="ass-v">Voltar</button><button type="button" class="p" id="ass-ok">Assinar e salvar</button></div></dialog>'}`;rAss();$('dass')?.addEventListener('close',()=>{delete F.ass;guarda()});rMens();calc()}
 function calc(){const d=dur(F),q=carga(F),h0=num(F.h0),h1=num(F.h1),a=avisos(F);
 for(const g of medM(F)){const e=$('mp-'+g.id);if(e)e.textContent=g.pc!=null?fmt(g.pc)+'% da nominal':g.n?'nominal '+fmt(g.n)+' kW':''}
 if($('pan'))$('pan').innerHTML=[[d==null?'–':d+' min','Duração'],[q?(q.pc!=null?fmt(q.pc)+'%':fmt(q.k)+' kW'):'–',q?.est?'Menor carga (estimada)':'Menor carga'],[h0!=null&&h1!=null?fmt(h1-h0,2)+' h':'–','Horímetro']].map(([b,s])=>`<div><b>${b}</b><span class="mut">${s}</span></div>`).join('');
@@ -185,7 +186,7 @@ const ponto=(e,s)=>{const b=s.getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.m
 const poe=p=>{const u=tr.p[tr.p.length-1];if(u&&Math.hypot(p[0]-u[0],p[1]-u[1])<3)return;tr.p.push(p);tr.el.setAttribute('d','M'+tr.p.map(q=>q.join(' ')).join('L')+(tr.p.length<2?'h.1':''))};
 $('v-novo').addEventListener('pointerdown',e=>{const s=e.target.closest('#f-ass');if(!s||tr||e.button)return;e.preventDefault();try{s.setPointerCapture(e.pointerId)}catch{}const el=document.createElementNS('http://www.w3.org/2000/svg','path');s.append(el);tr={id:e.pointerId,s,el,p:[]};poe(ponto(e,s))});
 $('v-novo').addEventListener('pointermove',e=>{if(tr?.id!==e.pointerId)return;for(const x of e.getCoalescedEvents?.()||[])poe(ponto(x,tr.s));poe(ponto(e,tr.s))});
-const solta=e=>{if(tr?.id!==e.pointerId)return;const n=(F.ass?F.ass+';':'')+tr.p.map(q=>q.join()).join(' '),cabeu=n.length<2e4;if(cabeu)F.ass=n;else tr.el.remove();tr=null;$('ass-x').hidden=false;$('ass-t').textContent=cabeu?'':'A assinatura ficou grande demais. Apague e assine de novo.';guarda()};
+const solta=e=>{if(tr?.id!==e.pointerId)return;const n=(F.ass?F.ass+';':'')+tr.p.map(q=>q.join()).join(' '),cabeu=n.length<2e4;if(cabeu)F.ass=n;else tr.el.remove();tr=null;if($('ass-m'))$('ass-m').textContent='';$('ass-x').hidden=false;$('ass-t').textContent=cabeu?'':'A assinatura ficou grande demais. Apague e assine de novo.';guarda()};
 $('v-novo').addEventListener('pointerup',solta);$('v-novo').addEventListener('pointercancel',solta);
 const press=(b,v)=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b&&v)};
 $('v-novo').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k){F[d.k]=t.value;if(d.k==='resp'&&!F.id)ls.s('resp',t.value)}else if(d.x)F.L[t.closest('.lei').dataset.l][d.x]=t.value;else if(d.no)F.no[d.no]=t.value;else if(d.ac)((F.ac??={})[d.ac]??={})[d.c]=t.value;else if(d.m)((F.M??={})[d.m]??={})[d.c]=t.value;else return;muda()});
@@ -199,13 +200,19 @@ $('v-novo').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  else if(b.id==='mais'){F.L.push({h:agora()});$('leis').innerHTML=F.L.map(lei).join('');$('l'+(F.L.length-1)+'-vrs').focus();muda()}
  else if(d.rm){dois(b,'Remover mesmo?',()=>{F.L.splice(d.rm,1);$('leis').innerHTML=F.L.map(lei).join('');muda()})}
  else if(b.id==='limpar')dois(b,'Apagar o que foi preenchido?',()=>{F=novo();guarda();rForm();scrollTo(0,0)});
+ else if(b.id==='ass-v')$('dass').close();
+ else if(b.id==='ass-ok'){if(assinou())salva(true);else $('ass-m').textContent='Falta a assinatura de quem fez o teste.'}
  else if(b.id==='ass-x'){delete F.ass;delete F.assEm;delete F.assN;rAss();guarda()}
  else if(b.id==='cancel'){F=rasc();rForm();location.hash='historico'}});
 function dois(b,t,fn){if(b.dataset.c){fn();return}const o=b.textContent;b.dataset.c=1;b.textContent=t;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent=o}},4000)}
 function rasc(){try{const r=JSON.parse(ls.g('rasc'));if(r&&r.nid&&Array.isArray(r.L)&&r.ck&&r.no)return r}catch{}return novo()}
 const erro=e=>({quota_exceeded:'O espaço de registros está cheio.',invalid_argument:'Sua conta não tem permissão para gravar nesta página.'}[e?.code]||'Não foi possível gravar agora. Tente de novo.');
 async function grava(path,dados){if(!db)throw{};return db.doc(path).set(JSON.parse(JSON.stringify(dados)))}
-$('salvar').onclick=async()=>{if(salvando)return;
+// um toque sem querer não vale como assinatura
+const assinou=()=>tracos(F).reduce((n,l)=>n+l.reduce((m,p,i)=>m+(i?Math.hypot(p[0]-l[i-1][0],p[1]-l[i-1][1]):0),0),0)>80;
+const fala=t=>{$('bm').textContent=t;const m=$('ass-m');if(m)m.textContent=t};
+$('salvar').onclick=()=>salva();
+async function salva(assinado){if(salvando)return;
  const falta=[['gid','o gerador'],['tipo','o tipo de teste'],['resp','quem fez o teste'],...(mens(F)?[['ini','a partida'],['fim','a parada']]:[]),['res','o resultado']].filter(([k])=>!String(F[k]||'').trim());
  if(falta.length){$('bm').textContent='Falta informar '+falta.map(x=>x[1]).join(', ')+'.';const k=falta[0][0],el=k==='gid'?$('f-gid').querySelector('button')||$('f-gid'):$('f-'+k)||$('v-novo').querySelector(k==='tipo'?'[data-tipo]':'[data-res]');el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}
  const vz=medM(F).map(g=>({...g,x:MF.filter(k=>num(g.m[k[0]])==null)})).find(g=>g.x.some(k=>String(g.m[k[0]]||'').trim())||g.x.length&&!g.m.mot?.trim());
@@ -216,13 +223,16 @@ $('salvar').onclick=async()=>{if(salvando)return;
   const x=[...(F.no[k]?.trim()?[]:[['n-'+k,'o que foi encontrado']]),...AC.filter(([c])=>!F.ac?.[k]?.[c]?.trim()).map(([c,l])=>[`a-${k}-${c}`,l])];
   if(x.length){$('bm').textContent=`${n}: falta ${x.map(y=>y[1]).join(', ')}.`;$('det').open=abt=true;const el=$(x[0][0]);el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}}
  if(!db){$('bm').textContent='Sem acesso aos registros. O preenchimento ficou guardado neste aparelho.';return}
- salvando=true;$('salvar').disabled=true;$('bm').textContent='Salvando…';const lento=setTimeout(()=>$('bm').textContent='Ainda sem confirmação. Não feche a página.',12000);
+ // teste novo: quem fez assina antes de salvar
+ if(!F.id&&!assinado){delete F.ass;rAss();$('ass-m').textContent='';$('dass-r').textContent=`${F.resp.trim()}, confira e assine: ${nomin(F).nome}, ${dbr(F.data||hoje())}, ${F.tipo.toLowerCase()}, resultado ${F.res.toLowerCase()}.`;$('dass').showModal();return}
+ for(const b of $('dass')?.querySelectorAll('button')||[])b.disabled=true;
+ salvando=true;$('salvar').disabled=true;fala('Salvando…');const lento=setTimeout(()=>fala('Ainda sem confirmação. Não feche a página.'),12000);
  const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=quais(r);r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;if(mens(r)){for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k];r.M=Object.fromEntries(medM({...r,id}).map(({id:i,m,n})=>[i,{...Object.fromEntries([...MF.map(k=>k[0]),'mot'].map(k=>[k,String(m[k]||'').trim()])),nom:n??''}]))}else delete r.M;r.avisos=avisos(r);const ja=new Date().toISOString();r[id?'editado':'salvo']=ja;if(!tracos(r).length){delete r.ass;delete r.assEm;delete r.assN}else if(!r.assEm){r.assEm=ja;r.assN=r.resp.trim()}
  for(const i of CK.flatMap(x=>x[1]))if(i[2]&&semC(F)){delete r.ck[i[0]];delete r.no[i[0]]}
  r.ac=Object.fromEntries(itens(r).filter(i=>r.ck[i[0]]==='Problema'&&Object.values(F.ac?.[i[0]]||{}).some(Boolean)).map(([k])=>[k,Object.fromEntries(['a','r','p','f'].map(c=>[c,String(F.ac[k][c]||'').trim()]))]));if(!Object.keys(r.ac).length)delete r.ac;
- let ok=false;try{await grava('testes/'+(id||r.nid),r);ok=true}catch(e){$('bm').textContent=erro(e)}
- clearTimeout(lento);salvando=false;$('salvar').disabled=false;
- if(ok&&F===alvo){abt=false;if(id)F=rasc();else{F=novo();guarda()}rForm();ab=rec=id||r.nid;fg=fr='';location.hash='historico';rHist()}};
+ let ok=false;try{await grava('testes/'+(id||r.nid),r);ok=true}catch(e){fala(erro(e))}
+ clearTimeout(lento);salvando=false;$('salvar').disabled=false;for(const b of $('dass')?.querySelectorAll('button')||[])b.disabled=false;
+ if(ok&&F===alvo){abt=false;if(id)F=rasc();else{F=novo();guarda()}rForm();ab=rec=id||r.nid;fg=fr='';location.hash='historico';rHist()}}
 function aviso(t,e){const m=$('est');m.className='msg'+(e?' e':'');m.textContent=t;m.hidden=!t;if(t&&!e)setTimeout(()=>{if(m.textContent===t)m.hidden=true},5000)}
 // ---- histórico
 const cls=r=>r==='Aprovado'?'a':r==='Reprovado'?'r':'';
