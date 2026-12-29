@@ -38,6 +38,7 @@ button.d{color:var(--bad)}button:disabled{opacity:.55;cursor:default}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button:focus-visible{outline-offset:-3px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.gers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gers button{padding:9px 10px;font-size:15px;line-height:1.25}.gers button[data-ger=todos]{grid-column:1/-1}.gers button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .seg.q{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.seg.q button:nth-child(odd){border-left:0}.seg.q button:nth-child(n+3){border-top:1px solid var(--line)}
 .seg button.x[aria-pressed=true]{background:#b3170f}
 .it{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -97,9 +98,12 @@ const corr=t=>itens(t).filter(i=>t.ck[i[0]]==='Problema'&&t.ac?.[i[0]]).map(i=>(
 const pend=t=>{const l=corr(t).filter(c=>!c.f);return!l.length?'':l.some(c=>c.p&&c.p<hoje())?'Correção com prazo vencido':'Correção pendente'};
 const txC=c=>`${c.no}. Ação: ${c.a}. Responsável: ${c.r}. Prazo: ${dbr(c.p)}. ${c.f?'Concluída em '+dbr(c.f):'Pendente'}.`.replace(/\.\./g,'.');
 const TD='todos',med=f=>f.gid!==TD,cob=(t,id)=>t.gid===id||t.gid===TD&&(t.gs||[]).some(g=>g.id===id),mk=t=>Object.keys(t.ck).length;
-const nomin=f=>f.gid===TD?{nome:'Todos os geradores'}:ger.find(g=>g.id===f.gid)||f.g||{};
+// vários geradores: gid 'todos' e a escolha em gs
+const sel=f=>!f.gid?[]:f.gid===TD?(f.gs||ger).map(g=>g.id):[f.gid];
+const nomeV=f=>{const S=sel(f);if(!f.gs||ger.every(g=>S.includes(g.id)))return'Todos os geradores';const n=f.gs.map(x=>{const g=ger.find(y=>y.id===x.id);return{s:g?.serie,n:g?.nome||x.nome}}),c=n.every(x=>x.s);return(c?'Geradores ':'')+n.map(x=>c?x.s:x.n).join(', ').replace(/, ([^,]*)$/,' e $1')};
+const nomin=f=>f.gid===TD?{nome:nomeV(f)}:ger.find(g=>g.id===f.gid)||f.g||{};
 // geradores medidos no mensal: os salvos no teste ou, num teste novo, os cadastrados
-const quais=f=>!f.gid?[]:f.gid===TD?((f.id||f.salvo)&&f.gs||ger).map(g=>({id:g.id,nome:g.nome})):[{id:f.gid,nome:nomin(f).nome||f.gnome||'Gerador'}];
+const quais=f=>!f.gid?[]:f.gid===TD?(f.gs||ger).map(g=>({id:g.id,nome:g.nome})):[{id:f.gid,nome:nomin(f).nome||f.gnome||'Gerador'}];
 const nomK=id=>{const g=ger.find(x=>x.id===id),n=g&&num(g.kva)*num(g.fp);return n||null};
 const medM=f=>mens(f)?quais(f).map(g=>{const m=f.M?.[g.id]||{},n=num(m.nom)??nomK(g.id),k=num(m.kw);return{...g,m,n,pc:n&&k!=null?k/n*100:null}}):[];
 const dur=f=>{if(!f.ini||!f.fim)return null;const m=s=>+s.slice(0,2)*60+ +s.slice(3,5);return(m(f.fim)-m(f.ini)+1440)%1440};
@@ -127,17 +131,20 @@ function avisos(f){if(!med(f)||mens(f))f={...f,L:med(f)?f.L:[],transf:'',h0:'',h
 const inp=(k,l,o={})=>`<div class="${o.c||''}"><label for="f-${k}">${l}</label><input id="f-${k}" data-k="${k}" type="${o.t||'text'}" ${o.t?'':o.txt?'':'inputmode="decimal"'} autocomplete="off" value="${E(F[k])}"></div>`;
 const area=(k,l)=>`<div class="f"><label for="f-${k}">${l}</label><textarea id="f-${k}" data-k="${k}">${E(F[k])}</textarea></div>`;
 const seg=(k,ops,v,at,bad)=>`<div class="seg${ops.length===4?' q':''}" role="group" aria-label="${E(k)}">${ops.map(o=>`<button type="button" ${at}="${E(o)}" class="${o===bad?'x':''}" aria-pressed="${v===o}">${o}</button>`).join('')}</div>`;
-const optG=()=>`<option value="">Escolha o gerador</option>${ger.length>1?`<option value="${TD}" ${F.gid===TD?'selected':''}>Todos os geradores</option>`:''}`+ger.map(g=>`<option value="${E(g.id)}" ${g.id===F.gid?'selected':''}>${E(g.nome)}</option>`).join('')+(F.gid&&F.gid!==TD&&!ger.some(g=>g.id===F.gid)?`<option value="${E(F.gid)}" selected>${E(F.gnome||'Gerador removido')}</option>`:'');
+const optG=()=>{const S=sel(F),l=[...ger,...(F.gid===TD?(F.gs||[]):F.gid?[{id:F.gid,nome:F.gnome||'Gerador removido'}]:[]).filter(x=>!ger.some(g=>g.id===x.id))],b=(id,n,on)=>`<button type="button" data-ger="${E(id)}" aria-pressed="${on}">${E(n)}</button>`;return(l.length>1?b(TD,'Todos os geradores',l.every(g=>S.includes(g.id))):'')+l.map(g=>b(g.id,g.nome,S.includes(g.id))).join('')};
+function escolhe(id){const l=[...new Set([...ger.map(g=>g.id),...sel(F)])],S=sel(F);let n=id===TD?(l.every(x=>S.includes(x))?[]:l):S.includes(id)?S.filter(x=>x!==id):[...S,id];n=l.filter(x=>n.includes(x));
+ const nome=x=>ger.find(g=>g.id===x)?.nome||(F.gs||[]).find(g=>g.id===x)?.nome||(F.gid===x&&F.gnome)||'Gerador removido',gs=n.map(x=>({id:x,nome:nome(x)}));
+ F.gid=n.length>1?TD:n[0]||'';if(n.length>1)F.gs=gs;else delete F.gs;F.gnome=n.length>1?nomeV(F):gs[0]?.nome||''}
 function lei(l,i){return`<div class="lei" data-l="${i}"><div class="hd"><h3>Leitura ${i+1}</h3>${F.L.length>1?`<button type="button" class="d" data-rm="${i}">Remover</button>`:''}</div>
 <div><label for="l${i}-h">Hora</label><input id="l${i}-h" type="time" data-x="h" value="${E(l.h)}"></div>
 ${LE.filter(b=>!(b[2]&&semC(F))).map(([t,c])=>`<div><div class="lb">${t}</div><div class="g3">${c.map(([k,n])=>`<div><label for="l${i}-${k}" class="mut">${n}</label><input id="l${i}-${k}" data-x="${k}" inputmode="decimal" autocomplete="off" value="${E(l[k])}"></div>`).join('')}</div></div>`).join('')}</div>`}
 let abt=false,rec=null;
 function rMens(){const el=$('mens');if(!el)return;const l=medM(F),k=l.map(g=>g.id).join();if(el.dataset.k===k)return;el.dataset.k=k;
-el.innerHTML=l.length?`<h2 style="margin-top:14px">Medições de cada gerador</h2><p class="mut">Anote no fim do teste, com a carga estável. Se algo não foi medido, deixe em branco e diga o motivo.</p>${l.map(({id,nome,m})=>`<div class="lei"><div class="hd"><h3>${E(nome)}</h3><span class="mut" id="mp-${E(id)}"></span></div><div class="g">${MF.map(([k,n],i)=>`<div class="${i===4?'f':''}"><label for="m-${E(id)}-${k}">${n}</label><input id="m-${E(id)}-${k}" data-m="${E(id)}" data-c="${k}" inputmode="decimal" autocomplete="off" value="${E(m[k])}"></div>`).join('')}<div class="f"><label for="m-${E(id)}-mot">Motivo, se algo não foi medido</label><input id="m-${E(id)}-mot" data-m="${E(id)}" data-c="mot" autocomplete="off" value="${E(m.mot)}"></div></div></div>`).join('')}`:mens(F)?'<p class="mut">Escolha o gerador para anotar as medições.</p>':''}
+el.innerHTML=l.length?`<h2 style="margin-top:14px">Medições de cada gerador</h2><p class="mut">Anote no fim do teste, com a carga estável. Se algo não foi medido, deixe em branco e diga o motivo.</p>${l.map(({id,nome,m})=>`<div class="lei"><div class="hd"><h3>${E(nome)}</h3><span class="mut" id="mp-${E(id)}"></span></div><div class="g">${MF.map(([k,n],i)=>`<div class="${i===4?'f':''}"><label for="m-${E(id)}-${k}">${n}</label><input id="m-${E(id)}-${k}" data-m="${E(id)}" data-c="${k}" inputmode="decimal" autocomplete="off" value="${E(m[k])}"></div>`).join('')}<div class="f"><label for="m-${E(id)}-mot">Motivo, se algo não foi medido</label><input id="m-${E(id)}-mot" data-m="${E(id)}" data-c="mot" autocomplete="off" value="${E(m.mot)}"></div></div></div>`).join('')}`:mens(F)?'<p class="mut">Marque os geradores para anotar as medições de cada um.</p>':''}
 function rForm(){const c=!semC(F),m=med(F),mc=mens(F);
 $('v-novo').innerHTML=`${F.id?`<div class="msg">Você está editando um teste já salvo. <button type="button" id="cancel">Cancelar edição</button></div>`:''}
 <div id="semg" class="msg" hidden>Nenhum gerador cadastrado. <a href="#geradores" style="color:var(--link)">Cadastre o primeiro</a> para registrar um teste.</div>
-<div class="g" style="margin-top:20px"><div class="f"><label for="f-gid">Gerador</label><select id="f-gid" data-k="gid">${optG()}</select></div>
+<div class="g" style="margin-top:20px"><div class="f"><div class="lb" id="l-gid">Gerador (marque um ou mais)</div><div class="gers" id="f-gid" role="group" aria-labelledby="l-gid">${optG()}</div></div>
 <div class="f"><div class="lb">Tipo de teste</div>${seg('Tipo de teste',TIPOS,F.tipo,'data-tipo')}</div>
 ${inp('resp','Quem fez o teste',{c:'f',txt:1})}
 ${inp('data','Data (vazia: hoje)',{t:'date',c:'f'})}
@@ -148,7 +155,7 @@ ${inp('ini','Partida',{t:'time'})}${inp('fim','Parada',{t:'time'})}
 <details id="det" ${abt?'open':''}><summary>${mc?'Checklist':'Medições e checklist'} (opcional)</summary>
 ${mc?'':m?`<div id="pan"></div><div class="g">${inp('h0','Horímetro inicial (h)')}${inp('h1','Horímetro final (h)')}
 ${inp('c0','Combustível antes (%)')}${inp('c1','Combustível depois (%)')}
-${inp('vb0','Bateria antes da partida (V)',{c:c?'':'f'})}${c?inp('transf','Tempo até assumir a carga (s)'):''}</div>`:'<p class="mut">Horímetro, combustível e leituras são de cada gerador. Para anotá-los, escolha um gerador só.</p>'}
+${inp('vb0','Bateria antes da partida (V)',{c:c?'':'f'})}${c?inp('transf','Tempo até assumir a carga (s)'):''}</div>`:'<p class="mut">Horímetro, combustível e leituras são de cada gerador. Para anotá-los, marque um gerador só.</p>'}
 ${CK.map(([t,l],i)=>`<h2>${t}</h2>${l.filter(x=>!(x[2]&&!c)).map(([k,n])=>`<div class="it" data-i="${k}"><span>${n}</span>${seg(n,['OK','Problema','N/A'],F.ck[k],'data-ck','Problema')}<div class="lei" style="grid-column:1/-1;margin:0" id="p-${k}" ${F.ck[k]==='Problema'?'':'hidden'}><div class="g"><div class="f"><label for="n-${k}">O que foi encontrado</label><input id="n-${k}" data-no="${k}" autocomplete="off" value="${E(F.no[k])}"></div>${[['a','Ação corretiva','f'],['r','Responsável','f'],['p','Prazo','','date'],['f','Concluída em (se já foi)','','date']].map(([c,l,w,t])=>`<div class="${w}"><label for="a-${k}-${c}">${l}</label><input id="a-${k}-${c}" data-ac="${k}" data-c="${c}" type="${t||'text'}" autocomplete="off" value="${E(F.ac?.[k]?.[c])}"></div>`).join('')}</div></div></div>`).join('')}${i===1&&m?`<h2>Leituras</h2><p class="mut">Anote com o gerador estabilizado. Sem o valor em kW, a carga é estimada por tensão, corrente e fator de potência.</p><div id="leis">${F.L.map(lei).join('')}</div><button type="button" id="mais">Adicionar leitura</button>`:''}`).join('')}
 <div class="g" id="livre" style="margin-top:18px">${area('acao','Ação corretiva, responsável e prazo')}</div></details>
 ${F.id?'':'<p style="margin-top:18px"><button type="button" class="d" id="limpar">Limpar formulário</button></p>'}`;rMens();calc()}
@@ -162,10 +169,11 @@ if(!salvando)$('bm').textContent=mk(F)?`${itens(F).filter(i=>F.ck[i[0]]).length}
 const guarda=()=>{if(!F.id)ls.s('rasc',JSON.stringify(F))};
 const muda=()=>{guarda();calc()};
 const press=(b,v)=>{for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b&&v)};
-$('v-novo').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k){F[d.k]=t.value;if(d.k==='gid'){F.gnome=nomin(F).nome;guarda();rForm();$('f-gid').focus();return}if(d.k==='resp'&&!F.id)ls.s('resp',t.value)}else if(d.x)F.L[t.closest('.lei').dataset.l][d.x]=t.value;else if(d.no)F.no[d.no]=t.value;else if(d.ac)((F.ac??={})[d.ac]??={})[d.c]=t.value;else if(d.m)((F.M??={})[d.m]??={})[d.c]=t.value;else return;muda()});
+$('v-novo').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.k){F[d.k]=t.value;if(d.k==='resp'&&!F.id)ls.s('resp',t.value)}else if(d.x)F.L[t.closest('.lei').dataset.l][d.x]=t.value;else if(d.no)F.no[d.no]=t.value;else if(d.ac)((F.ac??={})[d.ac]??={})[d.c]=t.value;else if(d.m)((F.M??={})[d.m]??={})[d.c]=t.value;else return;muda()});
 $('v-novo').addEventListener('toggle',e=>{if(e.target.id==='det')abt=e.target.open},true);
 $('v-novo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.tipo){F.tipo=d.tipo;guarda();rForm();$('v-novo').querySelector(`[data-tipo="${d.tipo}"]`).focus()}
+ if(d.ger){escolhe(d.ger);guarda();rForm();$('f-gid').querySelector(`[data-ger="${CSS.escape(d.ger)}"]`)?.focus({preventScroll:true})}
+ else if(d.tipo){F.tipo=d.tipo;guarda();rForm();$('v-novo').querySelector(`[data-tipo="${d.tipo}"]`).focus()}
  else if(d.ck){const k=b.closest('.it').dataset.i,on=F.ck[k]!==d.ck;if(on)F.ck[k]=d.ck;else delete F.ck[k];press(b,on);$('p-'+k).hidden=F.ck[k]!=='Problema';muda()}
  else if(d.res){F.res=F.res===d.res?'':d.res;press(b,!!F.res);muda()}
  else if(d.ag){F[d.ag]=agora();$('f-'+d.ag).value=F[d.ag];if(d.ag==='ini'){F.data=hoje();$('f-data').value=F.data}muda()}
@@ -179,7 +187,7 @@ const erro=e=>({quota_exceeded:'O espaço de registros está cheio.',invalid_arg
 async function grava(path,dados){if(!db)throw{};return db.doc(path).set(JSON.parse(JSON.stringify(dados)))}
 $('salvar').onclick=async()=>{if(salvando)return;
  const falta=[['gid','o gerador'],['tipo','o tipo de teste'],['resp','quem fez o teste'],...(mens(F)?[['ini','a partida'],['fim','a parada']]:[]),['res','o resultado']].filter(([k])=>!String(F[k]||'').trim());
- if(falta.length){$('bm').textContent='Falta informar '+falta.map(x=>x[1]).join(', ')+'.';const k=falta[0][0],el=$('f-'+k)||$('v-novo').querySelector(k==='tipo'?'[data-tipo]':'[data-res]');el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}
+ if(falta.length){$('bm').textContent='Falta informar '+falta.map(x=>x[1]).join(', ')+'.';const k=falta[0][0],el=k==='gid'?$('f-gid').querySelector('button')||$('f-gid'):$('f-'+k)||$('v-novo').querySelector(k==='tipo'?'[data-tipo]':'[data-res]');el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}
  const vz=medM(F).map(g=>({...g,x:MF.filter(k=>num(g.m[k[0]])==null)})).find(g=>g.x.some(k=>String(g.m[k[0]]||'').trim())||g.x.length&&!g.m.mot?.trim());
  if(vz){const k=vz.x.find(k=>String(vz.m[k[0]]||'').trim())||vz.x[0],el=$(`m-${vz.id}-${k[0]}`);$('bm').textContent=vz.m[k[0]]?.trim()?`${vz.nome}: use só números em ${k[2]}.`:`${vz.nome}: falta ${vz.x.map(k=>k[2]).join(', ')}. Meça ou diga o motivo.`;el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}
  // testes salvos antes destes campos não passam a exigir a correção
@@ -189,7 +197,7 @@ $('salvar').onclick=async()=>{if(salvando)return;
   if(x.length){$('bm').textContent=`${n}: falta ${x.map(y=>y[1]).join(', ')}.`;$('det').open=abt=true;const el=$(x[0][0]);el.scrollIntoView({block:'center'});el.focus({preventScroll:true});return}}
  if(!db){$('bm').textContent='Sem acesso aos registros. O preenchimento ficou guardado neste aparelho.';return}
  salvando=true;$('salvar').disabled=true;$('bm').textContent='Salvando…';const lento=setTimeout(()=>$('bm').textContent='Ainda sem confirmação. Não feche a página.',12000);
- const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=id&&r.gs||ger.map(g=>({id:g.id,nome:g.nome}));r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;if(mens(r)){for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k];r.M=Object.fromEntries(medM({...r,id}).map(({id:i,m,n})=>[i,{...Object.fromEntries([...MF.map(k=>k[0]),'mot'].map(k=>[k,String(m[k]||'').trim()])),nom:n??''}]))}else delete r.M;r.avisos=avisos(r);r[id?'editado':'salvo']=new Date().toISOString();
+ const alvo=F,{id,...r}=structuredClone(F),g=nomin(F);r.data=r.data||hoje();r.quando=r.data+'T'+(r.ini||'00:00');r.gnome=g.nome||r.gnome||'';r.g={kva:g.kva||'',fp:g.fp||'',v:g.v||'',hz:g.hz||'',poMin:g.poMin||'',taMax:g.taMax||''};if(!med(r)){r.gs=r.gs||ger.map(g=>({id:g.id,nome:g.nome}));r.L=[{}];for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k]}else delete r.gs;if(mens(r)){for(const k of['h0','h1','c0','c1','vb0','transf'])delete r[k];r.M=Object.fromEntries(medM({...r,id}).map(({id:i,m,n})=>[i,{...Object.fromEntries([...MF.map(k=>k[0]),'mot'].map(k=>[k,String(m[k]||'').trim()])),nom:n??''}]))}else delete r.M;r.avisos=avisos(r);r[id?'editado':'salvo']=new Date().toISOString();
  for(const i of CK.flatMap(x=>x[1]))if(i[2]&&semC(F)){delete r.ck[i[0]];delete r.no[i[0]]}
  r.ac=Object.fromEntries(itens(r).filter(i=>r.ck[i[0]]==='Problema'&&Object.values(F.ac?.[i[0]]||{}).some(Boolean)).map(([k])=>[k,Object.fromEntries(['a','r','p','f'].map(c=>[c,String(F.ac[k][c]||'').trim()]))]));if(!Object.keys(r.ac).length)delete r.ac;
  let ok=false;try{await grava('testes/'+(id||r.nid),r);ok=true}catch(e){$('bm').textContent=erro(e)}
@@ -280,7 +288,7 @@ async function dados(){claude.use('downloads').then(d=>{dl=d;if(!$('v-historico'
  const vem={g:0,t:0},fim=()=>{if(vem.g&&vem.t&&!pronto){pronto=true;clearTimeout(T);aviso('')}};
  const mal=e=>{clearTimeout(T);aviso('A ligação com os registros caiu. Recarregue a página para continuar; o preenchimento está guardado.',1)};
  const lista=s=>s.docs.map(d=>({...d.data(),id:d.id}));
- db.collection('geradores').onSnapshot(s=>{ger=lista(s).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR',{numeric:true}));if(!s.metadata.fromCache)vem.g=1;fim();$('f-gid').innerHTML=optG();if(ger.length===1&&!F.gid){F.gid=ger[0].id;F.gnome=ger[0].nome;$('f-gid').value=F.gid}rMens();calc();if(!$('v-geradores').hidden&&!ed)rGer();if(!$('v-historico').hidden)rHist()},mal);
+ db.collection('geradores').onSnapshot(s=>{ger=lista(s).sort((a,b)=>String(a.nome).localeCompare(b.nome,'pt-BR',{numeric:true}));if(!s.metadata.fromCache)vem.g=1;fim();$('f-gid').innerHTML=optG();if(ger.length===1&&!F.gid){F.gid=ger[0].id;F.gnome=ger[0].nome;$('f-gid').innerHTML=optG()}rMens();calc();if(!$('v-geradores').hidden&&!ed)rGer();if(!$('v-historico').hidden)rHist()},mal);
  db.collection('testes').orderBy('quando','desc').limit(1000).onSnapshot(s=>{tst=lista(s).filter(t=>t.data&&Array.isArray(t.L)).map(t=>({...t,ck:t.ck||{},no:t.no||{}}));if(!s.metadata.fromCache)vem.t=1;fim();calc();if(!$('v-historico').hidden)rHist()},mal);
  db.doc('config/criterios').onSnapshot(s=>{crit={...DEF,...(s.data()||{})};calc();if(!$('v-geradores').hidden&&!ed&&!$('v-geradores').contains(document.activeElement))rGer()},()=>{})}
 function start(d){F=d?.F?.L?d.F:rasc();ed=d?.ed||null;rForm();rota();if(window.claude?.use)dados();else aviso('Abra esta página pelo claude.ai para salvar os registros.',1)}
